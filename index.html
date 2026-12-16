@@ -179,6 +179,57 @@
   .section-sub{margin:6px 0 0;color:var(--muted);font-size:13px}
   .count{color:var(--muted);font-size:12.5px;font-weight:500;white-space:nowrap;flex:none;margin-top:7px}
 
+  /* ===== شبكة الأقسام ===== */
+  #products{scroll-margin-top:10px}
+  .title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .clear-filter{
+    display:inline-flex;align-items:center;gap:5px;flex:none;
+    height:28px;padding:0 11px;border-radius:100px;
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    font-family:inherit;font-size:12px;font-weight:700;line-height:1;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .clear-filter[hidden]{display:none}
+  .clear-filter:hover{border-color:var(--accent);color:var(--accent)}
+  .clear-filter:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .clear-filter svg{width:13px;height:13px;flex:none}
+  html[lang="ar"] .clear-filter svg{transform:scaleX(-1)}
+  .cats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 10px}
+  .cat{
+    display:block;padding:0;border:0;background:none;font-family:inherit;color:var(--text);
+    text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .cat-cover{
+    position:relative;display:block;aspect-ratio:4/5;overflow:hidden;
+    border-radius:18px;border:1px solid var(--line);background:var(--surface);
+    transition:box-shadow .15s ease, border-color .15s ease;
+  }
+  .cat-cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .cat-ph{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:color-mix(in srgb, var(--accent) 45%, var(--bg));
+  }
+  .cat-ph svg{width:34px;height:34px}
+  .cat-soon{
+    position:absolute;inset-block-start:8px;inset-inline-start:8px;
+    background:var(--accent);color:var(--on-accent);
+    font-size:10.5px;font-weight:800;line-height:1;letter-spacing:.2px;
+    padding:4px 8px;border-radius:100px;
+  }
+  .cat-name{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:9px;font-size:14px;font-weight:800;line-height:1.3}
+  .cat-name svg{width:12px;height:12px;flex:none;opacity:.65}
+  html[lang="ar"] .cat-name svg{transform:scaleX(-1)}
+  .cat-count{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:1px}
+  .cat[aria-current="true"] .cat-cover{box-shadow:0 0 0 2px var(--accent);border-color:transparent}
+  .cat[aria-current="true"] .cat-name{color:var(--accent)}
+  .cat:focus-visible .cat-cover{outline:2px solid var(--accent);outline-offset:2px}
+  @media (min-width:640px){
+    .cats{grid-template-columns:repeat(3,1fr);gap:22px 16px}
+    .cat-name{font-size:15.5px}
+    .cat-count{font-size:12.5px}
+  }
+  @media (min-width:1000px){.cats{grid-template-columns:repeat(5,1fr);gap:26px 16px}}
+
   /* ===== البحث ===== */
   .search-row{position:sticky;top:0;z-index:10;padding:0 0 14px;background:linear-gradient(var(--bg) 78%,transparent)}
   .search{
@@ -338,9 +389,27 @@
 </section>
 
 <main class="wrap">
+
+  <section id="cats-section">
+    <div class="section-head">
+      <div>
+        <h2 id="cats-title">Shop by category</h2>
+        <p class="section-sub" id="cats-sub"></p>
+      </div>
+    </div>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <section id="products">
   <div class="section-head">
     <div>
-      <h2 id="products-title">Stickers</h2>
+      <div class="title-row">
+        <h2 id="products-title">Stickers</h2>
+        <button class="clear-filter" id="clear-filter" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>
+          <span id="clear-filter-text">All</span>
+        </button>
+      </div>
       <p class="section-sub" id="products-sub"></p>
     </div>
     <span class="count" id="count"></span>
@@ -352,6 +421,7 @@
 
   <div id="grid" class="grid" aria-live="polite"></div>
   <p id="empty" class="empty" hidden>No sticker matches that name. Try another word.</p>
+  </section>
 
   <section id="services-section">
     <div class="section-head">
@@ -431,6 +501,11 @@ const I18N = {
     langSwitchAria: "Switch to Arabic",
     searchAria: "Search stickers",
     navAria: "Sticker categories",
+    catsTitle: "Shop by category",
+    catsSub: "Tap a category to see its stickers.",
+    catSoon: "Coming soon",
+    catEmpty: "Nothing in this category yet. Message me on WhatsApp and tell me what you're after.",
+    catAria: "Show {name} stickers",
     chatAria: "Chat on WhatsApp",
     orderAria: "Order {name} on WhatsApp",
     orderMsg: "Hi 👋 I'd like to order from {shop}:\n• {name} ({price} EGP)\nCould you share the delivery details?",
@@ -463,6 +538,11 @@ const I18N = {
     langSwitchAria: "Switch to English",
     searchAria: "ابحث في الاستيكرات",
     navAria: "أقسام الاستيكرات",
+    catsTitle: "اتسوّق بالقسم",
+    catsSub: "دوس على القسم تشوف استيكراته.",
+    catSoon: "قريبًا",
+    catEmpty: "لسه مفيش استيكرات في القسم ده. كلّمني على واتساب وقولي بتدور على إيه.",
+    catAria: "اعرض استيكرات {name}",
     chatAria: "تواصل على واتساب",
     orderAria: "اطلب {name} على واتساب",
     orderMsg: "مرحبًا 👋 عايز أطلب من {shop}:\n• {name} ({price} EGP)\nممكن تفاصيل التوصيل؟",
@@ -474,22 +554,21 @@ const I18N = {
 
 
 /* ==========================================================================
-   2) الاستيكرات: كل استيكر سطر واحد جوه [ ] وبينهم فاصلة ,
+   2) الاستيكرات والأقسام: كلهم في ملف products.js جنب الصفحة
 
-     { name: "Spider-Man Travel Pack", nameAr: "سبايدرمان", price: 10, tag: "Laptop", tagAr: "لابتوب", image: "stickers/spiderman.jpg" },
+   categories: [ { id: "cars", name: "Cars", nameAr: "عربيات", cover: "stickers/cars.jpg", order: 1 } ]
+     id    : مفتاح القسم بالإننجليزي بحروف صغيرة — هو اللي الاستيكر بيرتبط بيه
+     cover : صورة الغلاف. لو سيبتها "" الصفحة بتاخد أول صورة استيكر في القسم
+     order : ترتيب ظهور القسم (1 الأول)
 
-   name    : الاسم بالإنجليزي
-   nameAr  : الاسم بالعربي
-   price   : السعر بالأرقام بس (كلمة EGP بتظهر لوحدها جنبه)
-   tag     : القسم بالإنجليزي (هو اللي بيتفلتر بيه)
-   tagAr   : القسم بالعربي
-   image   : مسار الصورة، زي "stickers/laptop-1.jpg"
+   stickers: [ { name: "...", nameAr: "...", price: 10, category: "cars", image: "stickers/x.jpg" } ]
+     category : نفس الـ id بتاع القسم
 
-   أسهل طريقة تعدّل بيها: افتح admin.html، بيقرا الملف ده ويعدّل الأسماء والأسعار
-   ويضيف ويحذف، وبعدين تنزّل نسخة جديدة من index.html.
+   قسم من غير استيكرات بيظهر بعلامة «قريبًا» وبيشتغل عادي أول ما تحط فيه استيكر.
    ========================================================================== */
 
-/* الاستيكرات بقت في products.js — مش هنا */
+/* الاستيكرات والأقسام بقت في products.js — مش هنا */
+const CATEGORIES = CATALOG.categories || [];
 const STICKERS = CATALOG.stickers || [];
 
 
@@ -520,12 +599,14 @@ const SERVICES = [
   var emptyMsg = document.getElementById("empty");
   var search = document.getElementById("q");
   var nav = document.getElementById("nav");
+  var catsBox = document.getElementById("cats");
+  var clearFilter = document.getElementById("clear-filter");
   var count = document.getElementById("count");
   var productsTitle = document.getElementById("products-title");
   var servicesBox = document.getElementById("services");
   var langBtn = document.getElementById("lang-btn");
 
-  var activeTag = "";   // "" يعني كل الأقسام
+  var activeTag = "";   // "" يعني كل الأقسام، غير كده هو id القسم
   var lang = "en";
 
   /* ---------- اللغة ---------- */
@@ -553,7 +634,6 @@ const SERVICES = [
   }
 
   function nameOf(item) { return (lang === "ar" && item.nameAr) ? item.nameAr : item.name; }
-  function tagOf(item) { return (lang === "ar" && item.tagAr) ? item.tagAr : item.tag; }
   function titleOf(s) { return (lang === "ar" && s.titleAr) ? s.titleAr : s.title; }
   function descOf(s) { return (lang === "ar" && s.descAr) ? s.descAr : s.desc; }
 
@@ -562,11 +642,67 @@ const SERVICES = [
     return n + " " + (n === 1 ? t("countOne") : t("countMany"));
   }
 
-  function labelForTag(key) {
-    for (var i = 0; i < STICKERS.length; i++) {
-      if (STICKERS[i].tag === key) return tagOf(STICKERS[i]);
+  function labelForCat(key) {
+    var all = catList();
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].id === key) return catLabel(all[i]);
     }
     return key;
+  }
+
+  /* ---------- الأقسام ---------- */
+
+  function catIdOf(item) {
+    var v = (item && (item.category || item.tag)) || "";
+    return String(v).trim();
+  }
+
+  function catLabel(c) {
+    return (lang === "ar" && c.nameAr) ? c.nameAr : (c.name || c.id);
+  }
+
+  // الأقسام مرتبة بـ order، ولو مفيش order بترتيب كتابتها في الملف
+  function catList() {
+    var out = [];
+    CATEGORIES.forEach(function (c, i) {
+      if (!c || !c.id) return;
+      var o = (c.order === undefined || c.order === null || c.order === "") ? null : Number(c.order);
+      out.push({ c: c, i: i, o: (o === null || isNaN(o)) ? null : o });
+    });
+    out.sort(function (a, b) {
+      var ao = a.o === null ? 1e6 : a.o;
+      var bo = b.o === null ? 1e6 : b.o;
+      if (ao !== bo) return ao - bo;
+      return a.i - b.i;
+    });
+    return out.map(function (x) { return x.c; });
+  }
+
+  function countIn(id) {
+    var n = 0;
+    STICKERS.forEach(function (item) {
+      if (item && item.name && catIdOf(item) === id) n++;
+    });
+    return n;
+  }
+
+  function firstImageIn(id) {
+    for (var i = 0; i < STICKERS.length; i++) {
+      var it = STICKERS[i];
+      if (it && it.name && catIdOf(it) === id && it.image) return String(it.image).trim();
+    }
+    return "";
+  }
+
+  // كل الأقسام اللي في الملف + أي قسم استيكر بيشاور عليه ومش متعرّف فوق
+  function catIds() {
+    var out = [];
+    catList().forEach(function (c) { out.push(c.id); });
+    STICKERS.forEach(function (item) {
+      var id = catIdOf(item);
+      if (id && out.indexOf(id) === -1) out.push(id);
+    });
+    return out;
   }
 
   /* ---------- واتساب ---------- */
@@ -721,7 +857,7 @@ const SERVICES = [
 
     STICKERS.forEach(function (item) {
       if (!item || !item.name) return;
-      if (activeTag && item.tag !== activeTag) return;
+      if (activeTag && catIdOf(item) !== activeTag) return;
       if (term && nameOf(item).toLowerCase().indexOf(term) === -1) return;
       frag.appendChild(makeCard(item));
       shown++;
@@ -730,30 +866,117 @@ const SERVICES = [
     grid.textContent = "";
     grid.appendChild(frag);
     emptyMsg.hidden = shown !== 0;
+    if (shown === 0) {
+      emptyMsg.textContent = (term || !activeTag) ? t("empty") : t("catEmpty");
+    }
     count.textContent = countLabel(shown);
-    productsTitle.textContent = activeTag ? labelForTag(activeTag) : t("productsTitle");
+    productsTitle.textContent = activeTag ? labelForCat(activeTag) : t("productsTitle");
+    clearFilter.hidden = !activeTag;
+  }
+
+  /* الفلترة واحدة: نفس الحالة اللي النافبار والأقسام بيحركوها */
+  function setFilter(key, opts) {
+    activeTag = key || "";
+    syncFilterUI();
+    render();
+    if (opts && opts.scroll) {
+      var box = document.getElementById("products");
+      if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function syncFilterUI() {
+    [nav, catsBox].forEach(function (box) {
+      Array.prototype.forEach.call(box.children, function (b) {
+        b.setAttribute("aria-current", b.getAttribute("data-key") === activeTag ? "true" : "false");
+      });
+    });
   }
 
   function buildNav() {
-    var keys = [];
-    STICKERS.forEach(function (item) {
-      if (item && item.tag && keys.indexOf(item.tag) === -1) keys.push(item.tag);
-    });
-
     nav.textContent = "";
-    [""].concat(keys).forEach(function (key) {
+    [""].concat(catIds()).forEach(function (key) {
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.textContent = key ? labelForTag(key) : t("all");
+      btn.setAttribute("data-key", key);
+      btn.textContent = key ? labelForCat(key) : t("all");
       btn.setAttribute("aria-current", key === activeTag ? "true" : "false");
-      btn.addEventListener("click", function () {
-        activeTag = key;
-        Array.prototype.forEach.call(nav.children, function (b) {
-          b.setAttribute("aria-current", b === btn ? "true" : "false");
-        });
-        render();
-      });
+      btn.addEventListener("click", function () { setFilter(key); });
       nav.appendChild(btn);
+    });
+  }
+
+  var CAT_ICON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/>' +
+    '<rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/>' +
+    '<rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/>' +
+    '<rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>';
+
+  function buildCats() {
+    var list = catList();
+    catsBox.textContent = "";
+    var section = document.getElementById("cats-section");
+    if (!list.length) { section.hidden = true; return; }
+    section.hidden = false;
+
+    list.forEach(function (c) {
+      var n = countIn(c.id);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cat";
+      btn.setAttribute("data-key", c.id);
+      btn.setAttribute("aria-current", c.id === activeTag ? "true" : "false");
+      btn.setAttribute("aria-label", t("catAria", { name: catLabel(c) }));
+
+      var cover = document.createElement("span");
+      cover.className = "cat-cover";
+      var src = (c.cover || "").trim() || firstImageIn(c.id);
+      if (src) {
+        var img = document.createElement("img");
+        img.src = src;
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.addEventListener("error", function () {
+          img.remove();
+          var ph = document.createElement("span");
+          ph.className = "cat-ph";
+          ph.innerHTML = CAT_ICON;
+          cover.appendChild(ph);
+        });
+        cover.appendChild(img);
+      } else {
+        var ph2 = document.createElement("span");
+        ph2.className = "cat-ph";
+        ph2.innerHTML = CAT_ICON;
+        cover.appendChild(ph2);
+      }
+      if (!n) {
+        var soon = document.createElement("span");
+        soon.className = "cat-soon";
+        soon.textContent = t("catSoon");
+        cover.appendChild(soon);
+      }
+
+      var nm = document.createElement("span");
+      nm.className = "cat-name";
+      nm.textContent = catLabel(c);
+      nm.insertAdjacentHTML("beforeend",
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M7 17 17 7M9 7h8v8"/></svg>');
+
+      var cnt = document.createElement("span");
+      cnt.className = "cat-count";
+      cnt.textContent = n ? countLabel(n) : "";
+
+      btn.appendChild(cover);
+      btn.appendChild(nm);
+      btn.appendChild(cnt);
+      btn.addEventListener("click", function () { setFilter(c.id, { scroll: true }); });
+      catsBox.appendChild(btn);
     });
   }
 
@@ -777,6 +1000,9 @@ const SERVICES = [
     document.getElementById("hero-sub").textContent = t("heroSub");
     document.getElementById("hero-cta-text").textContent = t("heroCta");
     document.getElementById("products-sub").textContent = t("productsSub");
+    document.getElementById("cats-title").textContent = t("catsTitle");
+    document.getElementById("cats-sub").textContent = t("catsSub");
+    document.getElementById("clear-filter-text").textContent = t("all");
     document.getElementById("services-title").textContent = t("servicesTitle");
     document.getElementById("services-sub").textContent = t("servicesSub");
     document.getElementById("foot-note").textContent = t("footNote");
@@ -800,6 +1026,7 @@ const SERVICES = [
     document.getElementById("foot-wa").href = link;
 
     buildServices();
+    buildCats();
     buildNav();
     render();
     html.classList.remove("i18n-loading");
@@ -812,6 +1039,8 @@ const SERVICES = [
   });
 
   search.addEventListener("input", render);
+
+  clearFilter.addEventListener("click", function () { setFilter(""); });
 
   document.getElementById("search-btn").addEventListener("click", function () {
     search.focus();

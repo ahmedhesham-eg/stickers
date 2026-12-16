@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" width="900" height="900">
+  <rect width="900" height="900" fill="#FAF7F5"/>
+  <g stroke="#5E1229" stroke-width="7" fill="none" opacity="0.4">
+    <ellipse cx="450" cy="272" rx="86" ry="148"/>
+    <ellipse cx="450" cy="272" rx="86" ry="148" transform="rotate(60 450 450)"/>
+    <ellipse cx="450" cy="272" rx="86" ry="148" transform="rotate(120 450 450)"/>
+    <ellipse cx="450" cy="272" rx="86" ry="148" transform="rotate(180 450 450)"/>
+    <ellipse cx="450" cy="272" rx="86" ry="148" transform="rotate(240 450 450)"/>
+    <ellipse cx="450" cy="272" rx="86" ry="148" transform="rotate(300 450 450)"/>
+  </g>
+  <circle cx="450" cy="450" r="74" fill="#EADFE2" stroke="#5E1229" stroke-width="7" opacity="0.55"/>
+  <g fill="#5E1229" opacity="0.22">
+    <path d="M172 148 Q172 196 220 196 Q172 196 172 244 Q172 196 124 196 Q172 196 172 148 Z"/>
+    <path d="M730 196 Q730 232 766 232 Q730 232 730 268 Q730 232 694 232 Q730 232 730 196 Z"/>
+    <path d="M212 704 Q212 744 252 744 Q212 744 212 784 Q212 744 172 744 Q212 744 212 704 Z"/>
+    <path d="M716 686 Q716 716 746 716 Q716 716 716 746 Q716 716 686 716 Q716 716 716 686 Z"/>
+  </g>
+</svg>

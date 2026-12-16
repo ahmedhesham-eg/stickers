@@ -52,6 +52,13 @@
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
   @media (max-width:560px){ .grid3{grid-template-columns:1fr 1fr} }
   .item-foot{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding-top:10px;margin-top:2px}
+  .catrow{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+  .catrow .catrow-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+  select{
+    font-family:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;
+    background:#fff;color:var(--text);width:100%;
+  }
+  select:focus{outline:2px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:1px;border-color:var(--accent)}
   .mini{font-size:12px;color:var(--muted)}
   .counter{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
   .counter .num{font-size:34px;font-weight:800;color:var(--accent);line-height:1}
@@ -84,7 +91,7 @@
       <div class="tag">3mo Stickers · صفحة بتشتغل على جهازك بس</div>
     </div>
     <div class="row">
-      <input id="file-index" type="file" accept=".html,text/html" class="hide">
+      <input id="file-index" type="file" accept=".js,text/javascript,application/javascript" class="hide">
       <button id="btn-pick-index" class="btn-primary" type="button">اختار ملف products.js</button>
     </div>
   </div>
@@ -130,6 +137,16 @@
 
   <div class="card">
     <div class="row" style="justify-content:space-between">
+      <h2>الأقسام (<span id="cat-count">0</span>)</h2>
+      <button id="btn-add-cat" type="button">+ ضيف قسم</button>
+    </div>
+    <p class="mini">ترتيب الأقسام على الصفحة زي الترتيب اللي تحت. القسم اللي مش فيه استيكرات بيظهر بعلامة «قريبًا» وبيشتغل أول ما تحط فيه استيكر. لو سيبت «صورة الغلاف» فاضية، الصفحة بتاخد أول صورة استيكر في القسم.</p>
+    <div id="cat-list"></div>
+    <p class="mini" id="cat-empty-hint">لسه مفيش أقسام محمّلة.</p>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
       <h2>الاستيكرات (<span id="count">0</span>)</h2>
       <button id="btn-add" type="button">+ ضيف استيكر</button>
     </div>
@@ -171,6 +188,7 @@
   var state = {
     catalog: null,   // محتوى products.js بعد ما يتقرا
     rows: [],        // الاستيكرات
+    categories: [],  // الأقسام
     wa: "",
     shop: "3mo Stickers",
     visits: null,    // {endpoint, namespace, key}
@@ -187,6 +205,12 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var list = $("list"), preview = $("preview"), statusEl = $("status"), countEl = $("count");
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
 
   /* ---------- قراءة الملف ---------- */
 
@@ -214,6 +238,15 @@
     if (!cat || Object.prototype.toString.call(cat.stickers) !== "[object Array]") throw new Error("not catalog");
     state.catalog = cat;
     state.shop = cat.shopName || "3mo Stickers";
+    state.categories = (cat.categories || []).filter(function (c) { return c && c.id; }).map(function (c) {
+      return {
+        id: String(c.id || ""),
+        name: c.name || "",
+        nameAr: c.nameAr || "",
+        cover: c.cover || "",
+        order: (c.order === undefined || c.order === null || c.order === "") ? "" : String(c.order)
+      };
+    });
     state.rows = cat.stickers.map(function (s) {
       var pr = s.price;
       var price = (pr === null || pr === undefined || pr === "") ? "" : String(pr);
@@ -221,8 +254,7 @@
         name: s.name || "",
         nameAr: s.nameAr || "",
         price: price,
-        tag: s.tag || "",
-        tagAr: s.tagAr || "",
+        category: s.category || s.tag || "",
         image: s.image || ""
       };
     });
@@ -323,12 +355,24 @@
           '<div><label>الاسم بالإنجليزي</label><input type="text" dir="ltr" data-k="name" value=""></div>' +
           '<div><label>الاسم بالعربي</label><input type="text" dir="rtl" data-k="nameAr" value=""></div>' +
         '</div>' +
-        '<div class="grid3" style="margin-top:8px">' +
+        '<div class="grid2" style="margin-top:8px">' +
           '<div><label>السعر (EGP)</label><input type="number" dir="ltr" inputmode="decimal" min="0" step="1" data-k="price" value=""></div>' +
-          '<div><label>القسم إنجليزي</label><input type="text" dir="ltr" data-k="tag" value=""></div>' +
-          '<div><label>القسم عربي</label><input type="text" dir="rtl" data-k="tagAr" value=""></div>' +
+          '<div><label>القسم</label><select data-k="category"></select></div>' +
         '</div>' +
         '<div style="margin-top:8px"><label>مسار الصورة</label><input type="text" data-k="image" dir="ltr" value=""></div>';
+
+      // خيارات القسم: الأقسام اللي في الملف + القسم القديم لو مش موجود
+      var sel = fields.querySelector('select[data-k="category"]');
+      var opts = state.categories.slice();
+      if (r.category && !opts.some(function (c) { return c.id === r.category; })) {
+        opts.push({ id: r.category, name: r.category, nameAr: "" });
+      }
+      var optHtml = '<option value="">— بدون قسم —</option>';
+      opts.forEach(function (c) {
+        var lbl = (c.name || c.id) + (c.nameAr ? " — " + c.nameAr : "");
+        optHtml += '<option value="' + esc(c.id) + '">' + esc(lbl) + '</option>';
+      });
+      sel.innerHTML = optHtml;
 
       Array.prototype.forEach.call(fields.querySelectorAll("[data-k]"), function (inp) {
         inp.value = r[inp.getAttribute("data-k")] || "";
@@ -400,7 +444,94 @@
     });
 
     renderPreview();
+    renderCats();
     updateOut();
+  }
+
+  /* ---------- الأقسام ---------- */
+
+  function renderCats() {
+    var box = $("cat-list");
+    if (!box) return;
+    box.textContent = "";
+    $("cat-count").textContent = state.categories.length;
+    $("cat-empty-hint").classList.toggle("hide", state.categories.length > 0);
+
+    state.categories.forEach(function (c, i) {
+      var n = state.rows.filter(function (r) { return r.category === c.id; }).length;
+
+      var el = document.createElement("div");
+      el.className = "catrow";
+
+      var fields = document.createElement("div");
+      fields.innerHTML =
+        '<div class="grid2">' +
+          '<div><label>الاسم بالإنجليزي</label><input type="text" dir="ltr" data-ck="name" value=""></div>' +
+          '<div><label>الاسم بالعربي</label><input type="text" dir="rtl" data-ck="nameAr" value=""></div>' +
+        '</div>' +
+        '<div class="grid3" style="margin-top:8px">' +
+          '<div><label>المفتاح (id)</label><input type="text" dir="ltr" data-ck="id" value=""></div>' +
+          '<div><label>الترتيب</label><input type="number" dir="ltr" min="1" step="1" data-ck="order" value=""></div>' +
+          '<div><label>صورة الغلاف (اختياري)</label><input type="text" dir="ltr" data-ck="cover" value=""></div>' +
+        '</div>';
+
+      Array.prototype.forEach.call(fields.querySelectorAll("[data-ck]"), function (inp) {
+        var key = inp.getAttribute("data-ck");
+        inp.value = c[key] || "";
+        if (key === "id") {
+          // المفتاح بيتغير بعد ما تسيب الخانة، والاستيكرات بتتبعه أوتوماتيك
+          inp.addEventListener("change", function () {
+            var prev = c.id;
+            var next = slug(inp.value || "", "cat");
+            inp.value = next;
+            c.id = next;
+            state.rows.forEach(function (r) { if (r.category === prev) r.category = next; });
+            render();
+          });
+        } else {
+          inp.addEventListener("input", function () { c[key] = inp.value; updateOut(); });
+        }
+      });
+
+      var foot = document.createElement("div");
+      foot.className = "catrow-foot";
+
+      var left = document.createElement("div");
+      left.className = "row";
+
+      var useImg = document.createElement("button");
+      useImg.type = "button";
+      useImg.textContent = "استخدم أول صورة في القسم";
+      useImg.addEventListener("click", function () {
+        var first = "";
+        for (var k = 0; k < state.rows.length; k++) {
+          if (state.rows[k].category === c.id && state.rows[k].image) { first = state.rows[k].image; break; }
+        }
+        if (!first) { say("مفيش استيكر في القسم ده له صورة.", true); return; }
+        c.cover = first;
+        render();
+        updateOut();
+      });
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn-danger";
+      del.textContent = "امسح القسم";
+      del.addEventListener("click", function () {
+        if (n && !window.confirm("القسم ده فيه " + n + " استيكر. لو مسحته الاستيكرات تفضل موجودة بس من غير قسم (بتظهر في «الكل» بس). تكمل؟")) return;
+        state.categories.splice(i, 1);
+        render();
+        updateOut();
+      });
+
+      left.appendChild(useImg);
+      foot.appendChild(left);
+      foot.appendChild(del);
+
+      el.appendChild(fields);
+      el.appendChild(foot);
+      box.appendChild(el);
+    });
   }
 
   function renderPreview() {
@@ -444,14 +575,24 @@
     return "    { name: " + JSON.stringify(r.name || "") +
       ", nameAr: " + JSON.stringify(r.nameAr || "") +
       ", price: " + price +
-      ", tag: " + JSON.stringify(r.tag || "") +
-      ", tagAr: " + JSON.stringify(r.tagAr || "") +
+      ", category: " + JSON.stringify(r.category || "") +
       ", image: " + JSON.stringify(r.image || "") + " }";
   }
 
+  function catLineFor(c, i) {
+    var o = String(c.order == null ? "" : c.order).trim();
+    var ord = (o === "" || isNaN(Number(o))) ? (i + 1) : Number(o);
+    return "    { id: " + JSON.stringify(slug(c.id || c.name || "", "cat")) +
+      ", name: " + JSON.stringify(c.name || "") +
+      ", nameAr: " + JSON.stringify(c.nameAr || "") +
+      ", cover: " + JSON.stringify(c.cover || "") +
+      ", order: " + ord + " }";
+  }
+
   var PRODUCTS_HEADER = "/* ==========================================================================\n" +
-    "   بيانات المنتجات — كل حاجة عن المنتجات بتتعدل من الملف ده بس.\n" +
-    "   عايز تضيف استيكر؟ زوّد سطر واحد جوه stickers وحط الصورة في فولدر stickers.\n" +
+    "   بيانات الموقع — كل حاجة عن الأقسام والمنتجات بتتعدل من الملف ده بس.\n" +
+    "   الأقسام في categories، والاستيكرات في stickers.\n" +
+    "   كل استيكر ليه category بنفس الـ id بتاع القسم.\n" +
     "   السعر: رقم (مثال 10)، أو \"\" (فاضي) لو السعر لسه مش محدد —\n" +
     "   في الحالة دي الكارت بيكتب Price on request والرسالة بتسأل عن السعر.\n" +
     "   ========================================================================== */\n";
@@ -461,7 +602,10 @@
     return PRODUCTS_HEADER +
       "window.CATALOG = {\n" +
       "  shopName: " + JSON.stringify(state.shop || "3mo Stickers") + ",\n" +
-      "  whatsapp: " + JSON.stringify(wa) + ",\n" +
+      "  whatsapp: " + JSON.stringify(wa) + ",\n\n" +
+      "  categories: [\n" +
+      state.categories.map(catLineFor).join(",\n") +
+      "\n  ],\n\n" +
       "  stickers: [\n" +
       state.rows.map(lineFor).join(",\n") +
       "\n  ]\n};\n";
@@ -470,13 +614,27 @@
   function problems() {
     var out = [];
     if (!state.catalog) out.push("مفيش ملف متحمّل. اختار products.js الأول.");
+
+    var seen = {};
+    state.categories.forEach(function (c, i) {
+      var n = i + 1;
+      var id = String(c.id || "").trim();
+      if (!id) out.push("القسم رقم " + n + ": المفتاح (id) فاضي.");
+      else if (seen[id]) out.push("القسم رقم " + n + ": المفتاح " + id + " مستعمل في قسم تاني.");
+      else seen[id] = true;
+      if (!c.name || !c.name.trim()) out.push("القسم رقم " + n + ": الاسم بالإنجليزي فاضي.");
+    });
+
     state.rows.forEach(function (r, i) {
       var n = i + 1;
       if (!r.name || !r.name.trim()) out.push("الاستيكر رقم " + n + ": الاسم بالإنجليزي فاضي.");
       var pr = String(r.price == null ? "" : r.price).trim();
       if (pr !== "" && isNaN(Number(pr))) out.push("الاستيكر رقم " + n + ": السعر لازم رقم، أو سيب الخانة فاضية.");
       if (!r.image || !r.image.trim()) out.push("الاستيكر رقم " + n + ": مسار الصورة فاضي.");
+      if (!r.category) out.push("الاستيكر رقم " + n + ": مش متحدد له قسم، فهيظهر في «الكل» بس.");
+      else if (!seen[r.category]) out.push("الاستيكر رقم " + n + ": القسم «" + r.category + "» مش موجود في الأقسام.");
     });
+
     var wa = ($("wa").value || "").trim();
     if (!/^[0-9]{8,15}$/.test(wa)) out.push("رقم الواتساب لازم أرقام بس، من غير + أو مسافات.");
     return out;
@@ -517,10 +675,22 @@
   });
 
   $("btn-add").addEventListener("click", function () {
-    state.rows.push({ name: "", nameAr: "", price: 10, tag: "Laptop", tagAr: "لابتوب", image: "" });
+    var first = state.categories.length ? state.categories[0].id : "";
+    state.rows.push({ name: "", nameAr: "", price: "", category: first, image: "" });
     state.blobs.push(null);
     render();
     window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  });
+
+  $("btn-add-cat").addEventListener("click", function () {
+    var used = state.categories.map(function (c) { return c.id; });
+    var n = state.categories.length + 1;
+    var id = "cat" + n;
+    while (used.indexOf(id) > -1) { n++; id = "cat" + n; }
+    state.categories.push({ id: id, name: "", nameAr: "", cover: "", order: String(state.categories.length + 1) });
+    render();
+    updateOut();
+    say("قسم جديد اتضاف تحت. غيّر اسمه والمفتاح بتاعه.", false);
   });
 
   $("btn-reload").addEventListener("click", function () { readProducts(); });
