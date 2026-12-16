@@ -218,9 +218,11 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
     <div>
       <h1>تعديل الاستيكرات</h1>
       <div class="tag">3mo Stickers · صفحة بتشتغل على جهازك بس</div>
+      <div class="tag" id="save-when">لسه مفيش حفظ</div>
     </div>
     <div class="row">
       <input id="file-index" type="file" accept=".js,text/javascript,application/javascript" class="hide">
+      <button id="btn-save" class="btn-primary" type="button">حفظ</button>
       <button id="btn-undo" class="btn-hist" type="button" title="تراجع (Ctrl+Z)" aria-label="تراجع" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h10a5 5 0 0 1 0 10h-3"/><path d="M8 5 4 9l4 4"/></svg>
         <span>تراجع</span>
@@ -287,6 +289,19 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
       <button id="btn-refresh-counters" type="button">تحديث</button>
     </div>
     <p class="mini">إنت اللي بتزوّد الرقم ده لما تبعته. «تصفير» بيخلّي العدد يبدأ من صفر على الجهاز ده (العداد الأصلي مش بيتمسح، فمفيش تاريخ بيضيع).</p>
+  </div>
+
+  <div class="card">
+    <h2>النشر على الموقع</h2>
+    <p class="mini">زر «حفظ» بيحفظ شغلك على الجهاز ده على طول، ويفضل موجود لو قفلت الصفحة وفتحتها تاني. لو عايز الحفظ يظهر للناس على الموقع نفسه، الصق مفتاح GitHub هنا مرة واحدة.</p>
+    <label for="gh-token">مفتاح GitHub (اختياري)</label>
+    <input id="gh-token" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+    <div class="row" style="margin-top:10px">
+      <button id="btn-token-save" class="btn-primary" type="button">احفظ المفتاح</button>
+      <button id="btn-token-clear" type="button">امسح المفتاح</button>
+      <span class="mini" id="token-state">مفيش مفتاح</span>
+    </div>
+    <p class="mini">إزاي تجيبه: GitHub ← Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate new token ← اختار الريبو <code>ahmedhesham-eg/stickers</code> بس ← Contents: Read and write ← Generate. انسخ المفتاح والصقه هنا. المفتاح بيتخزن في المتصفح ده بس، ومش بيتبعت لأي حتة غير GitHub.</p>
   </div>
 
   <div class="card">
@@ -426,6 +441,7 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
       .then(function (txt) {
         loadCatalog(txt);
         say("تم قراءة products.js من الفولدر.", false);
+        restoreDraft();
       })
       .catch(function () {
         say("اختار ملف products.js من الزرار اللي فوق.", true);
@@ -686,6 +702,173 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
     u.disabled = history.at <= 0;
     r.disabled = history.at < 0 || history.at >= history.stack.length - 1;
   }
+
+  /* ---------- الحفظ والنشر ---------- */
+
+  var DRAFT_KEY = "sticker-admin-draft";
+  var TOKEN_KEY = "sticker-admin-token";
+  var GH = { owner: "ahmedhesham-eg", repo: "stickers", branch: "main", file: "products.js" };
+  var lastSavedData = "";
+  var draftChecked = false;
+
+  function getToken() {
+    try { return String(localStorage.getItem(TOKEN_KEY) || ""); } catch (e) { return ""; }
+  }
+
+  function setToken(v) {
+    try {
+      if (v) localStorage.setItem(TOKEN_KEY, v);
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch (e) {}
+    syncTokenState();
+  }
+
+  function syncTokenState() {
+    var el = $("token-state");
+    if (!el) return;
+    el.textContent = getToken() ? "المفتاح متسجل على الجهاز ده ✓" : "مفيش مفتاح — الحفظ على الجهاز بس";
+  }
+
+  function isDirty() {
+    if (!state.catalog) return false;
+    return snap().data !== lastSavedData;
+  }
+
+  function setSaveWhen(ts) {
+    var el = $("save-when");
+    if (!el) return;
+    el.textContent = ts ? "آخر حفظ: " + new Date(ts).toLocaleString("ar-EG") : "لسه مفيش حفظ";
+  }
+
+  function saveDraft() {
+    var s = snap();
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ data: s.data, at: Date.now() })); } catch (e) {}
+    lastSavedData = s.data;
+  }
+
+  // أول ما الصفحة تفتح: لو فيه حفظ قديم على الجهاز نكمّل منه
+  function restoreDraft() {
+    if (draftChecked) return;
+    draftChecked = true;
+    var raw = null;
+    try { raw = localStorage.getItem(DRAFT_KEY); } catch (e) { raw = null; }
+    if (!raw) { lastSavedData = snap().data; setSaveWhen(0); return; }
+    var d = null;
+    try { d = JSON.parse(raw); } catch (e) { d = null; }
+    if (!d || !d.data) { lastSavedData = snap().data; return; }
+    try {
+      var obj = JSON.parse(d.data);
+      state.rows = obj.rows;
+      state.categories = obj.categories;
+      state.shop = obj.shop;
+      state.wa = obj.wa;
+      state.blobs = state.rows.map(function () { return null; });
+      $("wa").value = obj.wa;
+      render();
+      lastSavedData = d.data;
+      setSaveWhen(d.at);
+      say("فتحت آخر حفظ من الجهاز (" + new Date(d.at).toLocaleString("ar-EG") + "). لو عايز تبدأ من الملف الأصلي دوس «اقرا الملف من جديد».", false);
+    } catch (e) {
+      lastSavedData = snap().data;
+    }
+  }
+
+  function b64utf8(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function b64bytes(buf) {
+    var bytes = new Uint8Array(buf), bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function ghHeaders(token) {
+    return {
+      "Authorization": "Bearer " + token,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    };
+  }
+
+  function ghPut(token, path, contentB64, message) {
+    var url = "https://api.github.com/repos/" + GH.owner + "/" + GH.repo + "/contents/" + path;
+    return fetch(url + "?ref=" + GH.branch, { headers: ghHeaders(token), cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var body = { message: message, content: contentB64, branch: GH.branch };
+        if (d && d.sha) body.sha = d.sha;
+        return fetch(url, { method: "PUT", headers: ghHeaders(token), body: JSON.stringify(body) });
+      })
+      .then(function (r) {
+        if (r.ok) return true;
+        return r.text().then(function (t) {
+          var msg = "GitHub رفض الطلب";
+          try { var j = JSON.parse(t); if (j && j.message) msg = j.message; } catch (e) {}
+          throw new Error(msg + " (" + r.status + ")");
+        });
+      });
+  }
+
+  function publish(text) {
+    var token = getToken();
+    if (!token) return Promise.reject(new Error("مفيش مفتاح"));
+    var chain = Promise.resolve();
+    state.rows.forEach(function (r, i) {
+      var b = state.blobs[i];
+      if (!b) return;
+      var name = String(r.image || "").split("/").pop();
+      if (!name) return;
+      chain = chain.then(function () {
+        return b.arrayBuffer().then(function (buf) {
+          return ghPut(token, "stickers/" + name, b64bytes(buf), "Admin: image " + name);
+        });
+      });
+    });
+    return chain.then(function () {
+      return ghPut(token, GH.file, b64utf8(text), "Admin: update products.js");
+    });
+  }
+
+  function doSave() {
+    if (!state.catalog) { say("مفيش ملف متحمّل. اختار products.js الأول.", true); return; }
+    var bad = problems();
+    if (bad.length) { say(bad[0], true); return; }
+    window.clearTimeout(history.timer);
+    commitNow();
+    var text = buildProductsFile();
+    saveDraft();
+    setSaveWhen(Date.now());
+    var btn = $("btn-save");
+    var token = getToken();
+    if (!token) {
+      btn.textContent = "اتحفظ ✓";
+      window.setTimeout(function () { btn.textContent = "حفظ"; }, 2200);
+      say("اتحفظ على الجهاز. عشان يظهر على الموقع: الصق مفتاح GitHub في كارت «النشر على الموقع»، أو نزّل products.js وارفعه بنفسك.", false);
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "بيحفظ...";
+    publish(text).then(function () {
+      btn.disabled = false;
+      btn.textContent = "اتحفظ ✓";
+      window.setTimeout(function () { btn.textContent = "حفظ"; }, 2500);
+      say("اتحفظ على الموقع ✓ هيظهر للناس خلال دقيقة تقريبًا.", false);
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = "حفظ";
+      say("مش قادر ينشر على الموقع: " + (err && err.message ? err.message : "خطأ") + ". شغلك محفوظ على الجهاز.", true);
+    });
+  }
+
+  window.addEventListener("beforeunload", function (e) {
+    if (!state.catalog || !isDirty()) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
 
   /* ---------- الرسم ---------- */
 
@@ -1060,6 +1243,21 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
     }
   }
 
+  $("btn-save").addEventListener("click", doSave);
+
+  $("btn-token-save").addEventListener("click", function () {
+    var v = ($("gh-token").value || "").trim();
+    if (!v) { say("الصق المفتاح الأول.", true); return; }
+    setToken(v);
+    $("gh-token").value = "";
+    say("المفتاح اتسجل على الجهاز ده. زر «حفظ» هيبقى ينشر على الموقع.", false);
+  });
+
+  $("btn-token-clear").addEventListener("click", function () {
+    setToken("");
+    say("المفتاح اتمسح من الجهاز.", false);
+  });
+
   $("btn-undo").addEventListener("click", undo);
   $("btn-redo").addEventListener("click", redo);
   $("wa").addEventListener("input", function () { state.wa = this.value; commitSoon(); });
@@ -1070,6 +1268,8 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
     if (k === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
     else if (k === "y") { e.preventDefault(); redo(); }
   });
+
+  syncTokenState();
 
   $("btn-pick-index").addEventListener("click", function () { $("file-index").click(); });
   $("file-index").addEventListener("change", function () {
