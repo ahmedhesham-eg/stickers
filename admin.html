@@ -817,12 +817,15 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
       nm.textContent = r.name || "(بدون اسم)";
       var pr = document.createElement("p");
       pr.className = "pprice";
-      pr.textContent = (String(r.price == null ? "" : r.price).trim() === ""
-        ? "…"
-        : Number(r.price).toLocaleString("en-US") + " ج.م");
-      var sm = document.createElement("small");
-      sm.textContent = "EGP";
-      pr.appendChild(sm);
+      var rawPrice = String(r.price == null ? "" : r.price).trim();
+      if (rawPrice === "" || isNaN(Number(rawPrice))) {
+        pr.textContent = "السعر عند الطلب";
+      } else {
+        pr.textContent = Number(rawPrice).toLocaleString("en-US");
+        var sm = document.createElement("small");
+        sm.textContent = "EGP";
+        pr.appendChild(sm);
+      }
       var btn = document.createElement("span");
       btn.className = "pbtn";
       btn.textContent = "اطلب";
