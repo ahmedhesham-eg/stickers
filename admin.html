@@ -85,7 +85,7 @@
     </div>
     <div class="row">
       <input id="file-index" type="file" accept=".html,text/html" class="hide">
-      <button id="btn-pick-index" class="btn-primary" type="button">اختار ملف index.html</button>
+      <button id="btn-pick-index" class="btn-primary" type="button">اختار ملف products.js</button>
     </div>
   </div>
 </header>
@@ -101,11 +101,11 @@
   <div class="card">
     <h2>إزاي تستخدمها</h2>
     <ol class="howto">
-      <li>افتح الصفحة دي من نفس فولدر الموقع (جنب <code>index.html</code> وفولدر <code>stickers</code>).</li>
-      <li>دوس «اختار ملف index.html» واختار الملف اللي في الفولدر. (المتصفح مش بيسمح للصفحة تقرا الملفات لوحدها من غير سيرفر، فإنت اللي بتختاره.)</li>
+      <li>افتح الصفحة دي من نفس فولدر الموقع (جنب <code>products.js</code> و<code>index.html</code> وفولدر <code>stickers</code>).</li>
+      <li>دوس «اختار ملف products.js» واختار الملف اللي في الفولدر. (المتصفح مش بيسمح للصفحة تقرا الملفات لوحدها من غير سيرفر، فإنت اللي بتختاره.)</li>
       <li>عدّل الأسعار أو الأسماء، أو امسح استيكر مش بتبيعه، أو ضيف واحد جديد.</li>
       <li>لو ضفت صورة جديدة: دوس «نزّل الصورة (900×900)» وحط الصورة في فولدر <code>stickers</code> بنفس الاسم اللي في خانة الصورة.</li>
-      <li>دوس «نزّل index.html الجديد»، واستبدل بيه الملف القديم في الفولدر.</li>
+      <li>دوس «نزّل products.js الجديد»، واستبدل بيه الملف القديم في الفولدر (نفس الاسم بالظبط).</li>
       <li>ارفع الفولدر تاني على Netlify (سحب وإفلات) أو GitHub، والتعديل يظهر للناس.</li>
     </ol>
   </div>
@@ -134,7 +134,7 @@
       <button id="btn-add" type="button">+ ضيف استيكر</button>
     </div>
     <div id="list"></div>
-    <p class="mini" id="empty-hint">لسه مفيش استيكرات محمّلة. اختار ملف index.html من فوق.</p>
+    <p class="mini" id="empty-hint">لسه مفيش استيكرات محمّلة. اختار ملف products.js من فوق.</p>
   </div>
 
   <div class="card">
@@ -157,7 +157,7 @@
 <div class="bar">
   <div class="wrap">
     <div class="row">
-      <button id="btn-download" class="btn-primary" type="button">نزّل index.html الجديد</button>
+      <button id="btn-download" class="btn-primary" type="button">نزّل products.js الجديد</button>
       <button id="btn-reload" type="button">اقرا الملف من جديد</button>
     </div>
     <span class="status" id="status"></span>
@@ -169,11 +169,20 @@
   "use strict";
 
   var state = {
-    text: "",        // نص index.html الأصلي
+    catalog: null,   // محتوى products.js بعد ما يتقرا
     rows: [],        // الاستيكرات
     wa: "",
+    shop: "3mo Stickers",
     visits: null,    // {endpoint, namespace, key}
     blobs: []        // صور جديدة اتعملت في المتصفح (لكل صف)
+  };
+
+  // نفس إعدادات العدّاد اللي في index.html — لو الملف مش موجود بنستخدم دي
+  var VISITS_FALLBACK = {
+    enabled: true,
+    endpoint: "https://abacus.jasoncameron.dev",
+    namespace: "3mo-stickers-ahmed",
+    key: "home"
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -181,66 +190,72 @@
 
   /* ---------- قراءة الملف ---------- */
 
-  function readIndexFromFetch() {
+  function readProducts() {
+    fetch("products.js", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("no file"); return r.text(); })
+      .then(function (txt) {
+        loadCatalog(txt);
+        say("تم قراءة products.js من الفولدر.", false);
+      })
+      .catch(function () {
+        say("اختار ملف products.js من الزرار اللي فوق.", true);
+      });
+  }
+
+  // بنقرا الملف من غير ما نلمس الصفحة نفسها
+  function parseCatalog(txt) {
+    var fake = {};
+    new Function("window", txt + "\nreturn window.CATALOG || null;")(fake);
+    return fake.CATALOG;
+  }
+
+  function loadCatalog(txt) {
+    var cat = parseCatalog(txt);
+    if (!cat || Object.prototype.toString.call(cat.stickers) !== "[object Array]") throw new Error("not catalog");
+    state.catalog = cat;
+    state.shop = cat.shopName || "3mo Stickers";
+    state.rows = cat.stickers.map(function (s) {
+      var pr = s.price;
+      var price = (pr === null || pr === undefined || pr === "") ? "" : String(pr);
+      return {
+        name: s.name || "",
+        nameAr: s.nameAr || "",
+        price: price,
+        tag: s.tag || "",
+        tagAr: s.tagAr || "",
+        image: s.image || ""
+      };
+    });
+    state.blobs = state.rows.map(function () { return null; });
+    state.wa = String(cat.whatsapp || "");
+    $("wa").value = state.wa;
+    render();
+    readVisits();
+  }
+
+  // العدّاد إعداداته في index.html — بنقراه لو قدرنا، وإلا بنستخدم الاحتياطي
+  function readVisits() {
+    state.visits = VISITS_FALLBACK;
+    refreshVisits();
     fetch("index.html", { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("no file"); return r.text(); })
       .then(function (txt) {
-        if (txt.indexOf("STICKERS-START") === -1) throw new Error("not the site file");
-        loadText(txt);
-        say("تم قراءة index.html من الفولدر.", false);
+        var m = txt.match(/const VISITS\s*=\s*\{([\s\S]*?)\};/);
+        if (!m) return;
+        var body = m[1];
+        function pick(k) {
+          var mm = body.match(new RegExp(k + '\\s*:\\s*"([^"]+)"'));
+          return mm ? mm[1] : "";
+        }
+        state.visits = {
+          enabled: /enabled\s*:\s*true/.test(body),
+          endpoint: pick("endpoint") || VISITS_FALLBACK.endpoint,
+          namespace: pick("namespace") || VISITS_FALLBACK.namespace,
+          key: pick("key") || VISITS_FALLBACK.key
+        };
+        refreshVisits();
       })
-      .catch(function () {
-        say("اختار ملف index.html من الزرار اللي فوق.", true);
-      });
-  }
-
-  function loadText(txt) {
-    state.text = txt;
-    state.rows = parseRows(txt);
-    state.blobs = state.rows.map(function () { return null; });
-    state.wa = parseWa(txt);
-    state.visits = parseVisits(txt);
-    $("wa").value = state.wa;
-    render();
-    refreshVisits();
-  }
-
-  function parseRows(txt) {
-    var start = txt.indexOf("/* STICKERS-START */");
-    var end = txt.indexOf("/* STICKERS-END */");
-    if (start === -1 || end === -1) return [];
-    var block = txt.slice(start, end);
-    var re = /\{\s*name:\s*("(?:[^"\\]|\\.)*")\s*,\s*nameAr:\s*("(?:[^"\\]|\\.)*")\s*,\s*price:\s*([0-9.]+)\s*,\s*tag:\s*("(?:[^"\\]|\\.)*")\s*,\s*tagAr:\s*("(?:[^"\\]|\\.)*")\s*,\s*image:\s*("(?:[^"\\]|\\.)*")\s*\}/g;
-    var out = [], m;
-    while ((m = re.exec(block)) !== null) {
-      out.push({
-        name: JSON.parse(m[1]),
-        nameAr: JSON.parse(m[2]),
-        price: m[3],
-        tag: JSON.parse(m[4]),
-        tagAr: JSON.parse(m[5]),
-        image: JSON.parse(m[6])
-      });
-    }
-    return out;
-  }
-
-  function parseWa(txt) {
-    var m = txt.match(/const WHATSAPP_NUMBER\s*=\s*"([0-9]+)"/);
-    return m ? m[1] : "";
-  }
-
-  function parseVisits(txt) {
-    var m = txt.match(/const VISITS\s*=\s*\{([\s\S]*?)\};/);
-    if (!m) return null;
-    var body = m[1];
-    function pick(k) {
-      var r = new RegExp(k + '\\s*:\\s*"([^"]+)"');
-      var mm = body.match(r);
-      return mm ? mm[1] : "";
-    }
-    var enabled = /enabled\s*:\s*true/.test(body);
-    return { enabled: enabled, endpoint: pick("endpoint"), namespace: pick("namespace"), key: pick("key") };
+      .catch(function () { /* مفيش index.html جنبنا، الاحتياطي شغال */ });
   }
 
   /* ---------- العدّاد ---------- */
@@ -305,13 +320,13 @@
       var fields = document.createElement("div");
       fields.innerHTML =
         '<div class="grid2">' +
-          '<div><label>الاسم بالإنجليزي</label><input type="text" data-k="name" value=""></div>' +
-          '<div><label>الاسم بالعربي</label><input type="text" data-k="nameAr" value=""></div>' +
+          '<div><label>الاسم بالإنجليزي</label><input type="text" dir="ltr" data-k="name" value=""></div>' +
+          '<div><label>الاسم بالعربي</label><input type="text" dir="rtl" data-k="nameAr" value=""></div>' +
         '</div>' +
         '<div class="grid3" style="margin-top:8px">' +
-          '<div><label>السعر (EGP)</label><input type="number" inputmode="decimal" min="0" step="1" data-k="price" value=""></div>' +
-          '<div><label>القسم إنجليزي</label><input type="text" data-k="tag" value=""></div>' +
-          '<div><label>القسم عربي</label><input type="text" data-k="tagAr" value=""></div>' +
+          '<div><label>السعر (EGP)</label><input type="number" dir="ltr" inputmode="decimal" min="0" step="1" data-k="price" value=""></div>' +
+          '<div><label>القسم إنجليزي</label><input type="text" dir="ltr" data-k="tag" value=""></div>' +
+          '<div><label>القسم عربي</label><input type="text" dir="rtl" data-k="tagAr" value=""></div>' +
         '</div>' +
         '<div style="margin-top:8px"><label>مسار الصورة</label><input type="text" data-k="image" dir="ltr" value=""></div>';
 
@@ -424,27 +439,42 @@
   /* ---------- توليد النص ---------- */
 
   function lineFor(r) {
-    return "  { name: " + JSON.stringify(r.name || "") +
+    var raw = String(r.price == null ? "" : r.price).trim();
+    var price = raw === "" ? '""' : (isNaN(Number(raw)) ? '""' : Number(raw));
+    return "    { name: " + JSON.stringify(r.name || "") +
       ", nameAr: " + JSON.stringify(r.nameAr || "") +
-      ", price: " + (r.price === "" ? 0 : Number(r.price)) +
+      ", price: " + price +
       ", tag: " + JSON.stringify(r.tag || "") +
       ", tagAr: " + JSON.stringify(r.tagAr || "") +
-      ", image: " + JSON.stringify(r.image || "") + " },";
+      ", image: " + JSON.stringify(r.image || "") + " }";
   }
 
-  function buildArray() {
-    return "/* STICKERS-START */\nconst STICKERS = [\n" +
-      state.rows.map(lineFor).join("\n") +
-      "\n];\n/* STICKERS-END */";
+  var PRODUCTS_HEADER = "/* ==========================================================================\n" +
+    "   بيانات المنتجات — كل حاجة عن المنتجات بتتعدل من الملف ده بس.\n" +
+    "   عايز تضيف استيكر؟ زوّد سطر واحد جوه stickers وحط الصورة في فولدر stickers.\n" +
+    "   السعر: رقم (مثال 10)، أو \"\" (فاضي) لو السعر لسه مش محدد —\n" +
+    "   في الحالة دي الكارت بيكتب Price on request والرسالة بتسأل عن السعر.\n" +
+    "   ========================================================================== */\n";
+
+  function buildProductsFile() {
+    var wa = ($("wa").value || "").trim();
+    return PRODUCTS_HEADER +
+      "window.CATALOG = {\n" +
+      "  shopName: " + JSON.stringify(state.shop || "3mo Stickers") + ",\n" +
+      "  whatsapp: " + JSON.stringify(wa) + ",\n" +
+      "  stickers: [\n" +
+      state.rows.map(lineFor).join(",\n") +
+      "\n  ]\n};\n";
   }
 
   function problems() {
     var out = [];
-    if (!state.text) out.push("مفيش ملف متحمّل. اختار index.html الأول.");
+    if (!state.catalog) out.push("مفيش ملف متحمّل. اختار products.js الأول.");
     state.rows.forEach(function (r, i) {
       var n = i + 1;
       if (!r.name || !r.name.trim()) out.push("الاستيكر رقم " + n + ": الاسم بالإنجليزي فاضي.");
-      if (r.price === "" || isNaN(Number(r.price))) out.push("الاستيكر رقم " + n + ": السعر مش رقم.");
+      var pr = String(r.price == null ? "" : r.price).trim();
+      if (pr !== "" && isNaN(Number(pr))) out.push("الاستيكر رقم " + n + ": السعر لازم رقم، أو سيب الخانة فاضية.");
       if (!r.image || !r.image.trim()) out.push("الاستيكر رقم " + n + ": مسار الصورة فاضي.");
     });
     var wa = ($("wa").value || "").trim();
@@ -452,19 +482,8 @@
     return out;
   }
 
-  function buildFull() {
-    var txt = state.text;
-    var start = txt.indexOf("/* STICKERS-START */");
-    var end = txt.indexOf("/* STICKERS-END */");
-    if (start === -1 || end === -1) return "";
-    txt = txt.slice(0, start) + buildArray() + txt.slice(end + "/* STICKERS-END */".length);
-    var wa = ($("wa").value || "").trim();
-    txt = txt.replace(/const WHATSAPP_NUMBER\s*=\s*"[0-9]*"/, 'const WHATSAPP_NUMBER = "' + wa + '"');
-    return txt;
-  }
-
   function updateOut() {
-    $("array-out").value = state.rows.length ? buildArray() : "";
+    $("array-out").value = state.rows.length ? buildProductsFile() : "";
   }
 
   /* ---------- الأزرار ---------- */
@@ -485,8 +504,13 @@
     var fr = new FileReader();
     fr.onload = function () {
       var txt = String(fr.result);
-      if (txt.indexOf("STICKERS-START") === -1) { say("الملف ده مش فيه قائمة الاستيكرات. اختار index.html الصح.", true); return; }
-      loadText(txt);
+      var cat = null;
+      try { cat = parseCatalog(txt); } catch (e) { cat = null; }
+      if (!cat || Object.prototype.toString.call(cat.stickers) !== "[object Array]") {
+        say("الملف ده مش products.js. اختار الملف الصح.", true);
+        return;
+      }
+      loadCatalog(txt);
       say("تم تحميل الملف: " + f.name, false);
     };
     fr.readAsText(f);
@@ -499,7 +523,7 @@
     window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
   });
 
-  $("btn-reload").addEventListener("click", function () { readIndexFromFetch(); });
+  $("btn-reload").addEventListener("click", function () { readProducts(); });
   $("btn-refresh-visits").addEventListener("click", refreshVisits);
 
   $("btn-copy").addEventListener("click", function () {
@@ -513,10 +537,9 @@
   $("btn-download").addEventListener("click", function () {
     var bad = problems();
     if (bad.length) { say(bad[0], true); return; }
-    var full = buildFull();
-    if (!full) { say("مفيش ملف متحمّل.", true); return; }
-    downloadBlob(new Blob([full], { type: "text/html;charset=utf-8" }), "index.html");
-    say("نزل index.html الجديد، استبدل بيه القديم وارفع الموقع تاني.", false);
+    var out = buildProductsFile();
+    downloadBlob(new Blob([out], { type: "text/javascript;charset=utf-8" }), "products.js");
+    say("نزل products.js الجديد، استبدل بيه القديم بنفس الاسم، وارفع الموقع تاني.", false);
   });
 
   /* ---------- أدوات ---------- */
@@ -589,13 +612,13 @@
   // للاختبار من برّه
   window.__admin = {
     state: state,
-    loadText: loadText,
-    buildArray: buildArray,
-    buildFull: buildFull,
-    problems: problems
+    loadCatalog: loadCatalog,
+    buildProductsFile: buildProductsFile,
+    problems: problems,
+    parseCatalog: parseCatalog
   };
 
-  readIndexFromFetch();
+  readProducts();
 })();
 </script>
 </body>

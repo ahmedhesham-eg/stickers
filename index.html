@@ -204,6 +204,7 @@
   .name{margin:0;font-size:15px;font-weight:700;line-height:1.35}
   .price{margin:3px 0 0;font-size:14.5px;font-weight:700;color:var(--accent)}
   .price small{font-size:11.5px;font-weight:500;color:var(--muted);margin-inline-start:6px}
+  .price.is-ask{font-size:13px;font-weight:600;color:var(--muted)}
   .order{
     margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px;
     min-height:40px;padding:0 12px;border-radius:100px;
@@ -376,16 +377,18 @@
 
 <noscript><p class="wrap">This page needs JavaScript to show the stickers. · الصفحة محتاجة الجافاسكريبت عشان تظهر الاستيكرات.</p></noscript>
 
+<script src="products.js"></script>
 <script>
 /* ==========================================================================
    1) الإعدادات: عدّل السطور دي بس
    ========================================================================== */
 
-// رقم الواتساب اللي هتوصلك عليه الطلبات: بالصيغة الدولية، من غير + ومن غير مسافات.
-const WHATSAPP_NUMBER = "201030421694";
+// بيانات المنتجات كلها في ملف products.js جنب الصفحة.
+// رقم الواتساب واسم المحل بيتقروا من هناك، والسطور دي احتياطي لو الملف مش موجود.
+const CATALOG = window.CATALOG || { shopName: "3mo Stickers", whatsapp: "", stickers: [] };
 
-// اسم المحل (نفسه في العربي والإنجليزي)
-const SHOP_NAME = "3mo Stickers";
+const WHATSAPP_NUMBER = String(CATALOG.whatsapp || "").replace(/[^0-9]/g, "");
+const SHOP_NAME = CATALOG.shopName || "3mo Stickers";
 
 // صورة الهيرو الكبيرة. سيبها "" وهيظهر مكان بديل.
 const HERO_IMAGE = "stickers/lightning.jpg";
@@ -421,6 +424,7 @@ const I18N = {
     all: "All",
     orderBtn: "Order",
     askPrice: "Ask for price",
+    priceAsk: "Price on request",
     footNote: "All prices are in Egyptian pounds. Delivery and payment are arranged on WhatsApp.",
     photo: "Sticker photo",
     langSwitch: "عربي",
@@ -430,6 +434,7 @@ const I18N = {
     chatAria: "Chat on WhatsApp",
     orderAria: "Order {name} on WhatsApp",
     orderMsg: "Hi 👋 I'd like to order from {shop}:\n• {name} ({price} EGP)\nCould you share the delivery details?",
+    orderMsgNoPrice: "Hi 👋 I'd like to order from {shop}:\n• {name}\nCould you share the price and the delivery details?",
     serviceMsg: "Hi 👋 I'd like details about: {service}",
     chatMsg: "Hi 👋 I have a question about {shop}"
   },
@@ -451,6 +456,7 @@ const I18N = {
     all: "الكل",
     orderBtn: "اطلب",
     askPrice: "اسأل عن السعر",
+    priceAsk: "السعر عند الطلب",
     footNote: "الأسعار بالجنيه المصري. التوصيل وطريقة الدفع بيتفق عليها على واتساب.",
     photo: "صور الاستيكر هنا",
     langSwitch: "EN",
@@ -460,6 +466,7 @@ const I18N = {
     chatAria: "تواصل على واتساب",
     orderAria: "اطلب {name} على واتساب",
     orderMsg: "مرحبًا 👋 عايز أطلب من {shop}:\n• {name} ({price} EGP)\nممكن تفاصيل التوصيل؟",
+    orderMsgNoPrice: "مرحبًا 👋 عايز أطلب من {shop}:\n• {name}\nممكن السعر وتفاصيل التوصيل؟",
     serviceMsg: "مرحبًا 👋 عايز أعرف تفاصيل عن: {service}",
     chatMsg: "مرحبًا 👋 عندي سؤال عن {shop}"
   }
@@ -482,16 +489,8 @@ const I18N = {
    ويضيف ويحذف، وبعدين تنزّل نسخة جديدة من index.html.
    ========================================================================== */
 
-/* STICKERS-START */
-const STICKERS = [
-  { name: "Spider-Man Travel Pack", nameAr: "سبايدرمان مع استيكرات السفر", price: 10, tag: "Laptop", tagAr: "لابتوب", image: "stickers/spiderman.jpg" },
-  { name: "Black Lightning",        nameAr: "برق أسود",                    price: 10, tag: "Laptop", tagAr: "لابتوب", image: "stickers/lightning.jpg" },
-  { name: "Lightning Star",         nameAr: "نجمة البرق",                  price: 10, tag: "Laptop", tagAr: "لابتوب", image: "stickers/star.jpg" },
-  { name: "Sneaker Boxes",          nameAr: "برج علب الجزمة",              price: 10, tag: "Laptop", tagAr: "لابتوب", image: "stickers/sneakers.jpg" },
-  { name: "BMW M Logo",             nameAr: "لوجو BMW M",                  price: 10, tag: "Laptop", tagAr: "لابتوب", image: "stickers/bmw-m.jpg" },
-  { name: "Physics Formulas Skin",  nameAr: "سكين لابتوب بالمعادلات",      price: 10, tag: "Skins",  tagAr: "سكينات", image: "stickers/laptop-skin.jpg" },
-];
-/* STICKERS-END */
+/* الاستيكرات بقت في products.js — مش هنا */
+const STICKERS = CATALOG.stickers || [];
 
 
 /* ==========================================================================
@@ -576,8 +575,17 @@ const SERVICES = [
     return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
   }
 
+  function priceValue(item) {
+    var v = item && item.price;
+    if (v === null || v === undefined) return "";
+    return String(v).trim();
+  }
+
   function orderText(item) {
-    return t("orderMsg", { shop: SHOP_NAME, name: nameOf(item), price: item.price });
+    if (priceValue(item) === "") {
+      return t("orderMsgNoPrice", { shop: SHOP_NAME, name: nameOf(item) });
+    }
+    return t("orderMsg", { shop: SHOP_NAME, name: nameOf(item), price: priceValue(item) });
   }
 
   function serviceText(s) {
@@ -650,10 +658,15 @@ const SERVICES = [
 
     var price = document.createElement("p");
     price.className = "price";
-    price.textContent = item.price;
-    var unit = document.createElement("small");
-    unit.textContent = "EGP";
-    price.appendChild(unit);
+    if (priceValue(item) === "") {
+      price.className = "price is-ask";
+      price.textContent = t("priceAsk");
+    } else {
+      price.textContent = priceValue(item);
+      var unit = document.createElement("small");
+      unit.textContent = "EGP";
+      price.appendChild(unit);
+    }
 
     var order = document.createElement("a");
     order.className = "order";
