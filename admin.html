@@ -39,6 +39,10 @@
   .btn-primary:hover{background:#4A0E20;color:var(--on-accent)}
   .btn-danger{color:#8A1B1B;border-color:#E8C4C4}
   .btn-danger:hover{background:#FDEDED;color:#8A1B1B;border-color:#8A1B1B}
+  .btn-hist{background:transparent;color:var(--on-accent);border-color:rgba(255,255,255,.5);display:inline-flex;align-items:center;gap:6px;padding:8px 14px}
+  .btn-hist:hover{background:rgba(255,255,255,.14);color:var(--on-accent);border-color:#fff}
+  .btn-hist:disabled{opacity:.42;cursor:default;background:transparent;color:var(--on-accent);border-color:rgba(255,255,255,.3)}
+  .btn-hist svg{width:16px;height:16px;flex:none}
   input[type=text],input[type=tel],input[type=number]{
     font-family:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;
     background:#fff;color:var(--text);width:100%;
@@ -217,6 +221,14 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
     </div>
     <div class="row">
       <input id="file-index" type="file" accept=".js,text/javascript,application/javascript" class="hide">
+      <button id="btn-undo" class="btn-hist" type="button" title="تراجع (Ctrl+Z)" aria-label="تراجع" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h10a5 5 0 0 1 0 10h-3"/><path d="M8 5 4 9l4 4"/></svg>
+        <span>تراجع</span>
+      </button>
+      <button id="btn-redo" class="btn-hist" type="button" title="إعادة (Ctrl+Shift+Z)" aria-label="إعادة" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 9H10a5 5 0 0 0 0 10h3"/><path d="M16 5l4 4-4 4"/></svg>
+        <span>إعادة</span>
+      </button>
       <button id="btn-pick-index" class="btn-primary" type="button">اختار ملف products.js</button>
     </div>
   </div>
@@ -450,6 +462,7 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
     state.wa = String(cat.whatsapp || "");
     $("wa").value = state.wa;
     render();
+    resetHistory();
     readVisits();
   }
 
@@ -577,6 +590,85 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
       });
   }
 
+  /* ---------- تراجع / إعادة ---------- */
+
+  var history = { stack: [], at: -1, restoring: false, timer: null };
+
+  function snap() {
+    return {
+      data: JSON.stringify({
+        rows: state.rows,
+        categories: state.categories,
+        wa: $("wa") ? $("wa").value : state.wa,
+        shop: state.shop
+      }),
+      blobs: state.blobs.slice()
+    };
+  }
+
+  function commitNow() {
+    if (history.restoring || !state.catalog) return;
+    var s = snap();
+    if (history.at >= 0 && history.stack[history.at].data === s.data) { syncHistory(); return; }
+    history.stack = history.stack.slice(0, history.at + 1);
+    history.stack.push(s);
+    if (history.stack.length > 100) history.stack.shift();
+    history.at = history.stack.length - 1;
+    syncHistory();
+  }
+
+  // الكتابة في خانة بتعمل خطوة واحدة بعد ما توقف شوية، مش خطوة لكل حرف
+  function commitSoon() {
+    if (history.restoring) return;
+    window.clearTimeout(history.timer);
+    history.timer = window.setTimeout(commitNow, 400);
+  }
+
+  function applySnap(s) {
+    history.restoring = true;
+    var d = JSON.parse(s.data);
+    state.rows = d.rows;
+    state.categories = d.categories;
+    state.shop = d.shop;
+    state.wa = d.wa;
+    state.blobs = s.blobs.slice();
+    if ($("wa")) $("wa").value = d.wa;
+    render();
+    history.restoring = false;
+    syncHistory();
+  }
+
+  function undo() {
+    window.clearTimeout(history.timer);
+    commitNow();
+    if (history.at <= 0) return;
+    history.at--;
+    applySnap(history.stack[history.at]);
+    say("تراجع: رجعت خطوة لورا.", false);
+  }
+
+  function redo() {
+    if (history.at < 0 || history.at >= history.stack.length - 1) return;
+    history.at++;
+    applySnap(history.stack[history.at]);
+    say("إعادة: رجعت خطوة لقدام.", false);
+  }
+
+  function resetHistory() {
+    window.clearTimeout(history.timer);
+    history.stack = [];
+    history.at = -1;
+    history.restoring = false;
+    commitNow();
+  }
+
+  function syncHistory() {
+    var u = $("btn-undo"), r = $("btn-redo");
+    if (!u || !r) return;
+    u.disabled = history.at <= 0;
+    r.disabled = history.at < 0 || history.at >= history.stack.length - 1;
+  }
+
   /* ---------- الرسم ---------- */
 
   function render() {
@@ -643,6 +735,7 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
           r[inp.getAttribute("data-k")] = inp.value;
           if (inp.getAttribute("data-k") === "image") renderPreview();
           updateOut();
+          commitSoon();
         });
       });
 
@@ -665,6 +758,7 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
           else r.image = "stickers/" + name;
           render();
           updateOut();
+          commitNow();
         });
       });
 
@@ -692,6 +786,7 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
         state.blobs.splice(i, 1);
         render();
         updateOut();
+        commitNow();
       });
 
       left.appendChild(pick);
@@ -750,9 +845,10 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
             c.id = next;
             state.rows.forEach(function (r) { if (r.category === prev) r.category = next; });
             render();
+            commitNow();
           });
         } else {
-          inp.addEventListener("input", function () { c[key] = inp.value; updateOut(); });
+          inp.addEventListener("input", function () { c[key] = inp.value; updateOut(); commitSoon(); });
         }
       });
 
@@ -774,6 +870,7 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
         c.cover = first;
         render();
         updateOut();
+        commitNow();
       });
 
       var del = document.createElement("button");
@@ -785,6 +882,7 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
         state.categories.splice(i, 1);
         render();
         updateOut();
+        commitNow();
       });
 
       left.appendChild(useImg);
@@ -923,6 +1021,17 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
     }
   }
 
+  $("btn-undo").addEventListener("click", undo);
+  $("btn-redo").addEventListener("click", redo);
+  $("wa").addEventListener("input", function () { state.wa = this.value; commitSoon(); });
+
+  document.addEventListener("keydown", function (e) {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    var k = (e.key || "").toLowerCase();
+    if (k === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+    else if (k === "y") { e.preventDefault(); redo(); }
+  });
+
   $("btn-pick-index").addEventListener("click", function () { $("file-index").click(); });
   $("file-index").addEventListener("change", function () {
     var f = this.files && this.files[0];
@@ -947,6 +1056,7 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
     state.rows.push({ name: "", nameAr: "", price: "", category: first, image: "" });
     state.blobs.push(null);
     render();
+    commitNow();
     window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
   });
 
@@ -958,6 +1068,7 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
     state.categories.push({ id: id, name: "", nameAr: "", cover: "", order: String(state.categories.length + 1) });
     render();
     updateOut();
+    commitNow();
     say("قسم جديد اتضاف تحت. غيّر اسمه والمفتاح بتاعه.", false);
   });
 
