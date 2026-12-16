@@ -20,8 +20,9 @@
 <meta property="og:title" content="3mo Stickers | Order on WhatsApp">
 <meta property="og:description" content="Laptop and phone stickers, laser engraving on MDF wood, and logo design. Order on WhatsApp.">
 <meta property="og:type" content="website">
-<link rel="icon" type="image/png" href="stickers/logo.png">
-<link rel="apple-touch-icon" href="stickers/logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="stickers/logo-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="stickers/logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="stickers/logo-180.png">
 
 <!-- خط مدوّر (لو مفتحش، بيستعمل خط الموبايل العادي) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -71,10 +72,11 @@
 
   /* ===== الهيدر ===== */
   .head{padding:14px 0 0;background:var(--bg)}
-  .head-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;position:relative}
-  .head-left{grid-column:1;display:flex;align-items:center;justify-content:flex-start;min-width:0}
-  .head-right{grid-column:3;display:flex;align-items:center;gap:6px;justify-content:flex-end;min-width:0}
-  .head-row .logo{grid-column:2;justify-self:center}
+  .head-row{display:flex;align-items:center;gap:10px;position:relative}
+  .head-left{display:flex;align-items:center;justify-content:flex-start;flex:none}
+  .head-right{display:flex;align-items:center;gap:6px;justify-content:flex-end;flex:none}
+  .head-row .logo{flex:1 1 auto;min-width:0;justify-content:center;overflow:hidden}
+  .head-row .logo #shop-name{overflow:hidden;text-overflow:ellipsis}
   .lang-btn{
     height:34px;padding:0 10px;border-radius:100px;border:1px solid var(--line);
     background:var(--surface);color:var(--text);font-family:inherit;
@@ -92,11 +94,11 @@
   .icon-btn svg{width:22px;height:22px}
   .logo{
     display:inline-flex;align-items:center;gap:8px;text-decoration:none;
-    font-size:clamp(19px,5vw,27px);font-weight:800;color:var(--text);letter-spacing:-.2px;
+    font-size:clamp(18px,4.8vw,26px);font-weight:800;color:var(--text);letter-spacing:-.2px;
     white-space:nowrap;
   }
   .logo .mark{
-    width:clamp(30px,8.7vw,34px);aspect-ratio:1;border-radius:50%;flex:none;
+    width:clamp(32px,9.2vw,38px);aspect-ratio:1;border-radius:50%;flex:none;
     background:url("stickers/logo.png") center/contain no-repeat;
     box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
   }
