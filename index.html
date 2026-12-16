@@ -338,6 +338,7 @@
   }
   .fab-cart svg{width:22px;height:22px;flex:none}
   .fab-cart[hidden]{display:none}
+  body.cart-open .fab,body.cart-open .fab-cart{display:none}
   .cart-scrim{position:fixed;inset:0;z-index:40;background:color-mix(in srgb, #000 45%, transparent)}
   .cart-scrim[hidden]{display:none}
   .cart-panel{
@@ -1133,6 +1134,7 @@ const SERVICES = [
     panel.hidden = !open;
     scrim.hidden = !open;
     document.body.style.overflow = open ? "hidden" : "";
+    document.body.classList.toggle("cart-open", !!open);
     document.getElementById("cart-btn").setAttribute("aria-expanded", open ? "true" : "false");
     document.getElementById("fab-cart").setAttribute("aria-expanded", open ? "true" : "false");
     if (open) { syncCart(); document.getElementById("cart-close").focus(); }
