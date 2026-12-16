@@ -20,7 +20,8 @@
 <meta property="og:title" content="3mo Stickers | Order on WhatsApp">
 <meta property="og:description" content="Laptop and phone stickers, laser engraving on MDF wood, and logo design. Order on WhatsApp.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235E1229'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23FFFFFF'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="stickers/logo.png">
+<link rel="apple-touch-icon" href="stickers/logo.png">
 
 <!-- خط مدوّر (لو مفتحش، بيستعمل خط الموبايل العادي) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -95,9 +96,9 @@
     white-space:nowrap;
   }
   .logo .mark{
-    width:26px;height:26px;border-radius:50%;flex:none;
-    background:radial-gradient(circle at 34% 32%, color-mix(in srgb, var(--accent) 55%, #fff), var(--accent) 72%);
-    box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
+    width:clamp(30px,8.7vw,34px);aspect-ratio:1;border-radius:50%;flex:none;
+    background:url("stickers/logo.png") center/contain no-repeat;
+    box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
   }
   .tagline{margin:8px 0 0;text-align:center;color:var(--muted);font-size:12.5px;font-weight:500}
 
@@ -261,7 +262,7 @@
 </head>
 <body>
 
-<div class="announce" id="announce">Order on WhatsApp — no sign-up, no online payment</div>
+<div class="announce" id="announce">Order on WhatsApp. No sign-up, no online payment</div>
 
 <header class="head">
   <div class="wrap">
@@ -341,7 +342,7 @@
 <footer class="foot">
   <div class="wrap">
     <p id="foot-note">All prices are in Egyptian pounds. Delivery and payment are arranged on WhatsApp.</p>
-    <p><span id="foot-shop"></span> — <a id="foot-wa" href="#" target="_blank" rel="noopener">Order on WhatsApp</a></p>
+    <p><span id="foot-shop"></span> · <a id="foot-wa" href="#" target="_blank" rel="noopener">Order on WhatsApp</a></p>
   </div>
 </footer>
 
@@ -353,7 +354,7 @@
 
 <script>
 /* ==========================================================================
-   1) الإعدادات — عدّل السطور دي بس
+   1) الإعدادات: عدّل السطور دي بس
    ========================================================================== */
 
 // رقم الواتساب اللي هتوصلك عليه الطلبات: بالصيغة الدولية، من غير + ومن غير مسافات.
@@ -380,7 +381,7 @@ const VISITS = {
 const I18N = {
   en: {
     pageTitle: "Order on WhatsApp",
-    announce: "Order on WhatsApp — no sign-up, no online payment",
+    announce: "Order on WhatsApp. No sign-up, no online payment",
     tagline: "Laptop and phone stickers, laser engraving on wood, and logo design.",
     heroTitle: "Pick a sticker that feels like you",
     heroSub: "Tap Order on any sticker and a WhatsApp message opens with its name and price. Just hit send.",
@@ -388,7 +389,7 @@ const I18N = {
     productsTitle: "Stickers",
     productsSub: "Laptop, phone and notebook stickers in different sizes and shapes.",
     servicesTitle: "More services",
-    servicesSub: "Not only stickers — we also laser-engrave MDF wood and design logos.",
+    servicesSub: "Stickers, plus laser engraving on MDF wood and logo design.",
     searchPlaceholder: "Search stickers...",
     empty: "No sticker matches that name. Try another word.",
     countOne: "sticker",
@@ -404,13 +405,13 @@ const I18N = {
     navAria: "Sticker categories",
     chatAria: "Chat on WhatsApp",
     orderAria: "Order {name} on WhatsApp",
-    orderMsg: "Hi 👋 I'd like to order from {shop}:\n• {name} — {price} EGP\nCould you share the delivery details?",
+    orderMsg: "Hi 👋 I'd like to order from {shop}:\n• {name} ({price} EGP)\nCould you share the delivery details?",
     serviceMsg: "Hi 👋 I'd like details about: {service}",
     chatMsg: "Hi 👋 I have a question about {shop}"
   },
   ar: {
     pageTitle: "الطلب على واتساب",
-    announce: "الطلب على واتساب — من غير تسجيل ولا دفع أونلاين",
+    announce: "الطلب على واتساب. من غير تسجيل ولا دفع أونلاين",
     tagline: "استيكرات لابتوب وموبايل، حفر ليزر على الخشب، وتصميم لوجو.",
     heroTitle: "اختار استيكر يعبّر عنك",
     heroSub: "دوس «اطلب» على أي استيكر، وهتلاقي رسالة واتساب جاهزة فيها اسم الاستيكر وسعره. ابعت وبس.",
@@ -418,7 +419,7 @@ const I18N = {
     productsTitle: "الاستيكرات",
     productsSub: "استيكرات لاصقة للابتوب والموبايل والدفتر. مقاسات وأشكال مختلفة.",
     servicesTitle: "خدمات تانية",
-    servicesSub: "مش استيكرات بس — بنعمل حفر ليزر على خشب MDF وتصميم لوجو كمان.",
+    servicesSub: "استيكرات، وحفر ليزر على خشب MDF، وتصميم لوجو.",
     searchPlaceholder: "دوّر على استيكر...",
     empty: "مفيش استيكر بالاسم ده. جرّب كلمة تانية.",
     countOne: "استيكر واحد",
@@ -434,7 +435,7 @@ const I18N = {
     navAria: "أقسام الاستيكرات",
     chatAria: "تواصل على واتساب",
     orderAria: "اطلب {name} على واتساب",
-    orderMsg: "مرحبًا 👋 عايز أطلب من {shop}:\n• {name} — {price} EGP\nممكن تفاصيل التوصيل؟",
+    orderMsg: "مرحبًا 👋 عايز أطلب من {shop}:\n• {name} ({price} EGP)\nممكن تفاصيل التوصيل؟",
     serviceMsg: "مرحبًا 👋 عايز أعرف تفاصيل عن: {service}",
     chatMsg: "مرحبًا 👋 عندي سؤال عن {shop}"
   }
@@ -442,7 +443,7 @@ const I18N = {
 
 
 /* ==========================================================================
-   2) الاستيكرات — كل استيكر سطر واحد جوه [ ] وبينهم فاصلة ,
+   2) الاستيكرات: كل استيكر سطر واحد جوه [ ] وبينهم فاصلة ,
 
      { name: "Spider-Man Travel Pack", nameAr: "سبايدرمان", price: 10, tag: "Laptop", tagAr: "لابتوب", image: "stickers/spiderman.jpg" },
 
@@ -453,7 +454,7 @@ const I18N = {
    tagAr   : القسم بالعربي
    image   : مسار الصورة، زي "stickers/laptop-1.jpg"
 
-   أسهل طريقة تعدّل بيها: افتح admin.html — بيقرا الملف ده ويعدّل الأسماء والأسعار
+   أسهل طريقة تعدّل بيها: افتح admin.html، بيقرا الملف ده ويعدّل الأسماء والأسعار
    ويضيف ويحذف، وبعدين تنزّل نسخة جديدة من index.html.
    ========================================================================== */
 
@@ -470,11 +471,11 @@ const STICKERS = [
 
 
 /* ==========================================================================
-   3) الخدمات — كل خدمة سطر واحد، وبنفس الطريقة
+   3) الخدمات: كل خدمة سطر واحد، وبنفس الطريقة
 
      { title: "Laptop Stickers", titleAr: "استيكرات لابتوب", desc: "...", descAr: "...", icon: "laptop" },
 
-   icon: واحد من دول — laptop / phone / laser / logo
+   icon: واحد من دول: laptop / phone / laser / logo
    ========================================================================== */
 
 const SERVICES = [
@@ -486,7 +487,7 @@ const SERVICES = [
 
 
 /* ==========================================================================
-   4) الكود اللي بيبني الصفحة — مش محتاج تعدّل فيه
+   4) الكود اللي بيبني الصفحة: مش محتاج تعدّل فيه
    ========================================================================== */
 
 (function () {
@@ -788,14 +789,6 @@ const SERVICES = [
   var accentColor = css.getPropertyValue("--accent").trim();
   var metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme && bgColor) metaTheme.setAttribute("content", bgColor);
-  var icon = document.querySelector('link[rel="icon"]');
-  if (icon && bgColor && accentColor) {
-    icon.setAttribute("href", "data:image/svg+xml," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-      '<rect width="64" height="64" rx="16" fill="' + bgColor + '"/>' +
-      '<circle cx="32" cy="32" r="14" fill="' + accentColor + '"/></svg>'
-    ));
-  }
 
   // صورة الهيرو لو موجودة
   if (HERO_IMAGE.trim()) {
@@ -812,7 +805,7 @@ const SERVICES = [
     heroArt.appendChild(heroImg);
   }
 
-  // عدّاد الزيارات — لو الخدمة وقعت، الصفحة بتكمل عادي من غيره
+  // عدّاد الزيارات: لو الخدمة وقعت، الصفحة بتكمل عادي من غيره
   (function () {
     if (typeof VISITS === "undefined" || !VISITS.enabled) return;
     try {

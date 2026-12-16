@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تعديل الاستيكرات — 3mo Stickers</title>
+<title>تعديل الاستيكرات · 3mo Stickers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -81,7 +81,7 @@
   <div class="wrap">
     <div>
       <h1>تعديل الاستيكرات</h1>
-      <div class="tag">3mo Stickers — صفحة بتشتغل على جهازك بس</div>
+      <div class="tag">3mo Stickers · صفحة بتشتغل على جهازك بس</div>
     </div>
     <div class="row">
       <input id="file-index" type="file" accept=".html,text/html" class="hide">
@@ -106,14 +106,14 @@
       <li>عدّل الأسعار أو الأسماء، أو امسح استيكر مش بتبيعه، أو ضيف واحد جديد.</li>
       <li>لو ضفت صورة جديدة: دوس «نزّل الصورة (900×900)» وحط الصورة في فولدر <code>stickers</code> بنفس الاسم اللي في خانة الصورة.</li>
       <li>دوس «نزّل index.html الجديد»، واستبدل بيه الملف القديم في الفولدر.</li>
-      <li>ارفع الفولدر تاني على Netlify (سحب وإفلات) أو GitHub — والتعديل يظهر للناس.</li>
+      <li>ارفع الفولدر تاني على Netlify (سحب وإفلات) أو GitHub، والتعديل يظهر للناس.</li>
     </ol>
   </div>
 
   <div class="card">
     <h2>الزيارات</h2>
     <div class="counter">
-      <span class="num" id="visits">—</span>
+      <span class="num" id="visits">…</span>
       <span class="mini" id="visits-note">لسه مجابتش رقم</span>
     </div>
     <div class="row" style="margin-top:10px">
@@ -249,7 +249,7 @@
     var v = state.visits;
     var out = $("visits"), note = $("visits-note");
     if (!v || !v.enabled || !v.endpoint || !v.namespace) {
-      out.textContent = "—";
+      out.textContent = "…";
       note.textContent = "العدّاد متوقف في الملف (VISITS.enabled = false).";
       return;
     }
@@ -258,11 +258,11 @@
       .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
       .then(function (d) {
         var n = (typeof d.value === "number") ? d.value : Number(d.value);
-        out.textContent = isNaN(n) ? "—" : n.toLocaleString("ar-EG");
+        out.textContent = isNaN(n) ? "…" : n.toLocaleString("ar-EG");
         note.textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
       })
       .catch(function () {
-        out.textContent = "—";
+        out.textContent = "…";
         note.textContent = "مش قادر يجيب الرقم دلوقتي. جرّب «تحديث» تاني، أو افتح الصفحة وأنت متصل بالنت.";
       });
   }
@@ -358,7 +358,7 @@
         if (!state.blobs[i]) { say("اختار صورة الأول من «صورة جديدة».", true); return; }
         var name = (r.image || "").split("/").pop() || "sticker.jpg";
         downloadBlob(state.blobs[i], name);
-        say("الصورة نزلت: " + name + " — حطها في فولدر stickers.", false);
+        say("الصورة نزلت: " + name + ". حطها في فولدر stickers.", false);
       });
 
       var del = document.createElement("button");
@@ -408,7 +408,7 @@
       nm.textContent = r.name || "(بدون اسم)";
       var pr = document.createElement("p");
       pr.className = "pprice";
-      pr.textContent = (r.price === "" ? "—" : r.price);
+      pr.textContent = (r.price === "" ? "…" : r.price);
       var sm = document.createElement("small");
       sm.textContent = "EGP";
       pr.appendChild(sm);
@@ -516,7 +516,7 @@
     var full = buildFull();
     if (!full) { say("مفيش ملف متحمّل.", true); return; }
     downloadBlob(new Blob([full], { type: "text/html;charset=utf-8" }), "index.html");
-    say("نزل index.html الجديد — استبدل بيه القديم وارفع الموقع تاني.", false);
+    say("نزل index.html الجديد، استبدل بيه القديم وارفع الموقع تاني.", false);
   });
 
   /* ---------- أدوات ---------- */
