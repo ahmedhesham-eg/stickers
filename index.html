@@ -688,6 +688,16 @@ const VISITS = {
   key: "home"
 };
 
+// عدّادين تانيين لصفحة الأدمن، على نفس خدمة العدّاد المجانية:
+//   waKey     = عدد ضغطات «أوردر ناو» (بيتزوّد لوحده من الصفحة دي)
+//   shippedKey = عدد الطلبات اللي اتبعتت (بيتزوّد من صفحة الأدمن)
+// مفيش أي مفتاح أو توكن هنا، والعدّاد لو وقع الصفحة بتكمل عادي.
+const COUNTERS = {
+  enabled: true,
+  waKey: "wa-order-clicks",
+  shippedKey: "orders-shipped"
+};
+
 const I18N = {
   en: {
     pageTitle: "Order on WhatsApp",
@@ -1678,6 +1688,41 @@ const SERVICES = [
         .catch(function () {});
     } catch (e) {}
   })();
+
+  // عدّادات: ضغطات أوردر واتساب (والطلبات اللي اتبعتت بتتزوّد من صفحة الأدمن)
+  function counterHit(key) {
+    if (typeof COUNTERS === "undefined" || !COUNTERS.enabled) return;
+    if (typeof VISITS === "undefined" || !VISITS.enabled) return;
+    var ns = VISITS.namespace, ep = VISITS.endpoint;
+    if (!ns || !ep) return;
+    try {
+      fetch(ep.replace(/\/+$/, "") + "/hit/" + ns + "/" + key, { mode: "cors", cache: "no-store", keepalive: true })
+        .catch(function () {});
+    } catch (e) {}
+  }
+
+  // بصمة السلة: نفس السلة متتحسبش مرتين لو حد دوس مرتين ورا بعض
+  var WA_COUNT_KEY = "sticker-wa-count";
+  var WA_COUNT_WINDOW = 24 * 60 * 60 * 1000;
+
+  function cartSignature() {
+    var lines = cartLines();
+    if (!lines.length) return "";
+    return lines.map(function (ln) { return ln.img + "x" + ln.qty; }).sort().join("|");
+  }
+
+  function countWaOrder() {
+    if (typeof COUNTERS === "undefined" || !COUNTERS.enabled) return;
+    var sig = cartSignature();
+    if (!sig) return;
+    var last = null, now = Date.now();
+    try { last = JSON.parse(localStorage.getItem(WA_COUNT_KEY) || "null"); } catch (e) { last = null; }
+    if (last && last.sig === sig && (now - last.at) < WA_COUNT_WINDOW) return;
+    try { localStorage.setItem(WA_COUNT_KEY, JSON.stringify({ sig: sig, at: now })); } catch (e) {}
+    counterHit(COUNTERS.waKey);
+  }
+
+  document.getElementById("cart-order").addEventListener("click", function () { countWaOrder(); });
 
   lang = savedLang();
   applyLang();

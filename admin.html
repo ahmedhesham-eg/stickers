@@ -255,6 +255,29 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
   </div>
 
   <div class="card">
+    <h2>ضغطات «أوردر ناو» على واتساب</h2>
+    <div class="counter">
+      <span class="num" id="wa-clicks">…</span>
+      <span class="mini" id="wa-clicks-note">لسه مجابتش رقم</span>
+    </div>
+    <p class="mini">بيتزوّد لوحده كل مرة حد يدوس «أوردر ناو» في السلة وواتساب يفتح. ده عدد ضغطات، مش عدد أوردرات: اللي يدوس مرتين على نفس السلة بيتحسب مرة واحدة من نفس المتصفح.</p>
+  </div>
+
+  <div class="card">
+    <h2>طلبات اتبعتت</h2>
+    <div class="counter">
+      <span class="num" id="shipped">…</span>
+      <span class="mini" id="shipped-note">لسه مجابتش رقم</span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn-primary" id="btn-ship" type="button">+ سجل طلب</button>
+      <button id="btn-clear-ship" type="button">تصفير</button>
+      <button id="btn-refresh-counters" type="button">تحديث</button>
+    </div>
+    <p class="mini">إنت اللي بتزوّد الرقم ده لما تبعته. «تصفير» بيخلّي العدد يبدأ من صفر على الجهاز ده (العداد الأصلي مش بيتمسح، فمفيش تاريخ بيضيع).</p>
+  </div>
+
+  <div class="card">
     <h2>رقم الواتساب</h2>
     <label for="wa">بالكود الدولي، من غير + ومن غير مسافات (مثال: 201030421694)</label>
     <input id="wa" type="tel" inputmode="numeric" placeholder="201030421694">
@@ -346,6 +369,7 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
     wa: "",
     shop: "3mo Stickers",
     visits: null,    // {endpoint, namespace, key}
+    counters: null,  // {enabled, waKey, shippedKey}
     blobs: []        // صور جديدة اتعملت في المتصفح (لكل صف)
   };
 
@@ -356,6 +380,16 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
     namespace: "3mo-stickers-ahmed",
     key: "home"
   };
+
+  // عدّادين تانيين: ضغطات أوردر واتساب، والطلبات اللي اتبعتت (نفس إعدادات العدّاد فوق)
+  var COUNTERS_FALLBACK = {
+    enabled: true,
+    waKey: "wa-order-clicks",
+    shippedKey: "orders-shipped"
+  };
+
+  // «تصفير» بيحفظ هنا على الجهاز ده الرقم اللي العدّاد كان عليه، واللي بيتعرض = العدّاد ناقص الأساس
+  var SHIP_BASE_KEY = "sticker-shipped-base";
 
   var $ = function (id) { return document.getElementById(id); };
   var list = $("list"), preview = $("preview"), statusEl = $("status"), countEl = $("count");
@@ -419,20 +453,24 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
     readVisits();
   }
 
+  function pickStr(body, k) {
+    var mm = body.match(new RegExp(k + '\\s*:\\s*"([^"]+)"'));
+    return mm ? mm[1] : "";
+  }
+
   // العدّاد إعداداته في index.html — بنقراه لو قدرنا، وإلا بنستخدم الاحتياطي
   function readVisits() {
     state.visits = VISITS_FALLBACK;
+    state.counters = COUNTERS_FALLBACK;
     refreshVisits();
+    refreshCounters();
     fetch("index.html", { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("no file"); return r.text(); })
       .then(function (txt) {
         var m = txt.match(/const VISITS\s*=\s*\{([\s\S]*?)\};/);
         if (!m) return;
         var body = m[1];
-        function pick(k) {
-          var mm = body.match(new RegExp(k + '\\s*:\\s*"([^"]+)"'));
-          return mm ? mm[1] : "";
-        }
+        function pick(k) { return pickStr(body, k); }
         state.visits = {
           enabled: /enabled\s*:\s*true/.test(body),
           endpoint: pick("endpoint") || VISITS_FALLBACK.endpoint,
@@ -440,6 +478,17 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
           key: pick("key") || VISITS_FALLBACK.key
         };
         refreshVisits();
+
+        var mc = txt.match(/const COUNTERS\s*=\s*\{([\s\S]*?)\};/);
+        if (mc) {
+          var cb = mc[1];
+          state.counters = {
+            enabled: /enabled\s*:\s*true/.test(cb),
+            waKey: pickStr(cb, "waKey") || COUNTERS_FALLBACK.waKey,
+            shippedKey: pickStr(cb, "shippedKey") || COUNTERS_FALLBACK.shippedKey
+          };
+        }
+        refreshCounters();
       })
       .catch(function () { /* مفيش index.html جنبنا، الاحتياطي شغال */ });
   }
@@ -465,6 +514,66 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
       .catch(function () {
         out.textContent = "…";
         note.textContent = "مش قادر يجيب الرقم دلوقتي. جرّب «تحديث» تاني، أو افتح الصفحة وأنت متصل بالنت.";
+      });
+  }
+
+  /* ---------- عدّادات الضغطات والطلبات ---------- */
+
+  function counterBase() {
+    var n = 0;
+    try { n = Number(localStorage.getItem(SHIP_BASE_KEY) || 0); } catch (e) { n = 0; }
+    return isNaN(n) ? 0 : n;
+  }
+
+  function counterEndpoint(key) {
+    var v = state.visits;
+    if (!v || !v.endpoint || !v.namespace || !key) return "";
+    return v.endpoint.replace(/\/+$/, "") + "/" + v.namespace + "/" + key;
+  }
+
+  function counterGet(key) {
+    var url = counterEndpoint(key);
+    if (!url) return Promise.reject(new Error("no endpoint"));
+    return fetch(url.replace("/" + state.visits.namespace + "/", "/get/" + state.visits.namespace + "/"), { cache: "no-store" })
+      .then(function (r) {
+        if (r.status === 404) return { value: 0 };   // لسه محدش ضغط، يبقى صفر
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      })
+      .then(function (d) {
+        var n = (typeof d.value === "number") ? d.value : Number(d.value);
+        return isNaN(n) ? 0 : n;
+      });
+  }
+
+  function refreshCounters() {
+    var waOut = $("wa-clicks"), waNote = $("wa-clicks-note");
+    var shOut = $("shipped"), shNote = $("shipped-note");
+    if (!state.counters || !state.counters.enabled) {
+      waOut.textContent = "…"; shOut.textContent = "…";
+      waNote.textContent = "العدّادات متوقفة في الملف (COUNTERS.enabled = false).";
+      shNote.textContent = waNote.textContent;
+      return;
+    }
+    waNote.textContent = "بيجيب الرقم...";
+    shNote.textContent = "بيجيب الرقم...";
+    counterGet(state.counters.waKey)
+      .then(function (n) {
+        waOut.textContent = n.toLocaleString("ar-EG");
+        waNote.textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+      })
+      .catch(function () {
+        waOut.textContent = "…";
+        waNote.textContent = "مش قادر يجيب الرقم دلوقتي. جرّب «تحديث».";
+      });
+    counterGet(state.counters.shippedKey)
+      .then(function (n) {
+        shOut.textContent = Math.max(0, n - counterBase()).toLocaleString("ar-EG");
+        shNote.textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+      })
+      .catch(function () {
+        shOut.textContent = "…";
+        shNote.textContent = "مش قادر يجيب الرقم دلوقتي. جرّب «تحديث».";
       });
   }
 
@@ -851,6 +960,27 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
 
   $("btn-reload").addEventListener("click", function () { readProducts(); });
   $("btn-refresh-visits").addEventListener("click", refreshVisits);
+
+  $("btn-refresh-counters").addEventListener("click", refreshCounters);
+
+  $("btn-ship").addEventListener("click", function () {
+    var url = counterEndpoint(state.counters && state.counters.shippedKey);
+    if (!url) { say("العدّاد مش متظبط.", true); return; }
+    fetch(url.replace("/" + state.visits.namespace + "/", "/hit/" + state.visits.namespace + "/"), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function () { say("الطلب اتسجل ✓", false); refreshCounters(); })
+      .catch(function () { say("مش قادر يسجل دلوقتي. جرّب تاني.", true); });
+  });
+
+  $("btn-clear-ship").addEventListener("click", function () {
+    counterGet(state.counters && state.counters.shippedKey)
+      .then(function (n) {
+        try { localStorage.setItem(SHIP_BASE_KEY, String(n)); } catch (e) {}
+        refreshCounters();
+        say("العدد بقى من صفر على الجهاز ده.", false);
+      })
+      .catch(function () { say("مش قادر يقرا الرقم دلوقتي، فمش هقدر أصفّر.", true); });
+  });
 
   $("btn-copy").addEventListener("click", function () {
     var text = $("array-out").value;
