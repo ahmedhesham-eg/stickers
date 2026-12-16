@@ -149,8 +149,6 @@ window.CATALOG = {
     { name: "Pink Lightning Bolt", nameAr: "برق بمبي", price: "", category: "logos", image: "stickers/logos-pink-lightning-01.jpg" },
     { name: "Rolling Stones Tongue", nameAr: "لسان رولينج ستونز", price: "", category: "logos", image: "stickers/logos-rolling-stones-tongue-02.jpg" },
     { name: "Sneaker Boxes", nameAr: "علب جزمة", price: "", category: "logos", image: "stickers/logos-sneaker-boxes-01.jpg" },
-    { name: "Spider Web", nameAr: "شبكة عنكبوت", price: "", category: "logos", image: "stickers/logos-spider-web-03.jpg" },
-    { name: "Spider-Man Mask", nameAr: "قناع سبايدرمان", price: "", category: "logos", image: "stickers/logos-spiderman-mask-02.jpg" },
     { name: "Spiderman Mask", nameAr: "قناع سبايدرمان", price: "", category: "logos", image: "stickers/logos-spiderman-mask-01.jpg" },
     { name: "Spotify Logo", nameAr: "لوجو سبوتيفاي", price: "", category: "logos", image: "stickers/logos-spotify-01.jpg" },
     { name: "Squash Court", nameAr: "سكواش كورت", price: "", category: "logos", image: "stickers/logos-squash-court-12.jpg" },
