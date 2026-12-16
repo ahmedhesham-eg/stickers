@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<script>
+  /* بيقرا اللغة المحفوظة قبل ما الصفحة ترسم، عشان مفيش وميض في اتجاه غلط */
+  (function () {
+    var l = "en";
+    try { l = localStorage.getItem("sticker-lang") || "en"; } catch (e) {}
+    if (l !== "ar" && l !== "en") l = "en";
+    document.documentElement.lang = l;
+    document.documentElement.dir = (l === "ar") ? "rtl" : "ltr";
+    if (l === "ar") document.documentElement.className = "i18n-loading";
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3mo Stickers | Order on WhatsApp</title>
+<meta name="description" content="Laptop and phone stickers, laser engraving on MDF wood, and logo design. Order on WhatsApp.">
+<meta name="theme-color" content="#5E1229">
+<meta property="og:title" content="3mo Stickers | Order on WhatsApp">
+<meta property="og:description" content="Laptop and phone stickers, laser engraving on MDF wood, and logo design. Order on WhatsApp.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235E1229'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23FFFFFF'/%3E%3C/svg%3E">
+
+<!-- خط مدوّر (لو مفتحش، بيستعمل خط الموبايل العادي) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+
+  /* ==========================================================================
+     الألوان: غيّر الستة اللي تحت وبس، والباقي بيتحسب منهم أوتوماتيك.
+     ========================================================================== */
+  :root{
+    --bg:        #FFFFFF;   /* خلفية الصفحة */
+    --surface:   #FAF7F5;   /* خلفية الكروت والأقسام */
+    --text:      #1A1416;   /* لون الكلام */
+    --accent:    #5E1229;   /* اللون المميز: الأزرار والتمييز */
+    --on-accent: #FFFFFF;   /* لون الكلام فوق اللون المميز */
+    --line:      #EADFE2;   /* الخطوط الحدود */
+    --scheme:    light;     /* dark أو light */
+
+    /* ==== مش محتاج تلمس اللي تحت ==== */
+    --accent-dark: color-mix(in srgb, var(--accent) 82%, #000);
+    --muted:       color-mix(in srgb, var(--text) 58%, transparent);
+    --muted-2:     color-mix(in srgb, var(--text) 42%, transparent);
+    --font:"Baloo 2",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    --font-ar:"Baloo Bhaijaan 2","Baloo 2",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  }
+
+  html{-webkit-text-size-adjust:100%;color-scheme:var(--scheme)}
+  html.i18n-loading body{visibility:hidden}
+  html[lang="ar"] body{font-family:var(--font-ar)}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:var(--font);font-size:15px;line-height:1.6;
+    padding-bottom:84px;
+  }
+  h1,h2,h3{margin:0;font-weight:800;line-height:1.2;letter-spacing:.2px}
+  a{color:inherit}
+  .wrap{width:100%;max-width:1100px;margin-inline:auto;padding-inline:16px}
+
+  /* ===== شريط الإعلان ===== */
+  .announce{
+    background:var(--accent);color:var(--on-accent);text-align:center;
+    font-size:12.5px;font-weight:800;letter-spacing:.4px;padding:10px 16px;line-height:1.4;
+  }
+
+  /* ===== الهيدر ===== */
+  .head{padding:14px 0 0;background:var(--bg)}
+  .head-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;position:relative}
+  .head-left{grid-column:1;display:flex;align-items:center;justify-content:flex-start;min-width:0}
+  .head-right{grid-column:3;display:flex;align-items:center;gap:6px;justify-content:flex-end;min-width:0}
+  .head-row .logo{grid-column:2;justify-self:center}
+  .lang-btn{
+    height:34px;padding:0 10px;border-radius:100px;border:1px solid var(--line);
+    background:var(--surface);color:var(--text);font-family:inherit;
+    font-size:12.5px;font-weight:800;line-height:1;letter-spacing:.2px;
+    cursor:pointer;white-space:nowrap;
+  }
+  .lang-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .lang-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .icon-btn{
+    width:42px;height:42px;flex:none;display:flex;align-items:center;justify-content:center;
+    background:none;border:0;border-radius:50%;color:var(--text);cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .icon-btn:hover{background:color-mix(in srgb, var(--text) 8%, transparent)}
+  .icon-btn svg{width:22px;height:22px}
+  .logo{
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+    font-size:clamp(19px,5vw,27px);font-weight:800;color:var(--text);letter-spacing:-.2px;
+    white-space:nowrap;
+  }
+  .logo .mark{
+    width:26px;height:26px;border-radius:50%;flex:none;
+    background:radial-gradient(circle at 34% 32%, color-mix(in srgb, var(--accent) 55%, #fff), var(--accent) 72%);
+    box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+  .tagline{margin:8px 0 0;text-align:center;color:var(--muted);font-size:12.5px;font-weight:500}
+
+  /* ===== النافبار (بيتبني لوحده من التاجات) ===== */
+  .nav{
+    display:flex;gap:2px;justify-content:center;
+    margin-top:10px;overflow-x:auto;scrollbar-width:none;
+    border-bottom:1px solid var(--line);
+  }
+  .nav::-webkit-scrollbar{display:none}
+  .nav button{
+    flex:none;background:none;border:0;cursor:pointer;
+    font-family:inherit;font-size:14px;font-weight:500;color:var(--text);
+    padding:11px 14px;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .nav button:hover{background:color-mix(in srgb, var(--text) 6%, transparent)}
+  .nav button[aria-current="true"]{
+    color:var(--accent);font-weight:800;
+    text-decoration:underline;text-underline-offset:6px;
+    text-decoration-thickness:2px;text-decoration-color:var(--accent);
+  }
+  .nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+
+  /* ===== الهيرو ===== */
+  .hero{background:var(--surface);border-bottom:1px solid var(--line)}
+  .hero-in{display:grid;grid-template-columns:1fr;gap:22px;padding-block:30px 34px}
+  .hero h1{font-size:clamp(28px,7.8vw,50px);letter-spacing:-.3px}
+  .hero p{margin:12px 0 0;color:var(--muted);font-size:15px;max-width:42ch}
+  .hero .cta{
+    display:inline-flex;align-items:center;gap:8px;margin-top:20px;
+    height:46px;padding:0 24px;border-radius:100px;
+    background:var(--accent);color:var(--on-accent);text-decoration:none;
+    font-size:15px;font-weight:800;letter-spacing:.2px;
+  }
+  .hero .cta:hover{background:var(--accent-dark)}
+  .hero .cta svg{width:18px;height:18px}
+  .hero-art{
+    display:none;position:relative;overflow:hidden;
+    border-radius:20px;aspect-ratio:4/3;
+    background:var(--surface);
+    border:1px solid var(--line);
+  }
+  .hero-art img{width:100%;height:100%;object-fit:contain;display:block}
+  .hero-art .ph2{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:8px;
+    color:color-mix(in srgb, var(--accent) 70%, var(--bg));
+    font-size:12.5px;font-weight:700;
+  }
+  .hero-art .ph2 svg{width:44px;height:44px;opacity:.55}
+
+  /* ===== رأس القسم ===== */
+  .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:30px 0 12px}
+  .section-head h2{font-size:clamp(20px,5.4vw,27px)}
+  .section-sub{margin:6px 0 0;color:var(--muted);font-size:13px}
+  .count{color:var(--muted);font-size:12.5px;font-weight:500;white-space:nowrap;flex:none;margin-top:7px}
+
+  /* ===== البحث ===== */
+  .search-row{position:sticky;top:0;z-index:10;padding:0 0 14px;background:linear-gradient(var(--bg) 78%,transparent)}
+  .search{
+    width:100%;height:44px;font-family:inherit;font-size:16px;font-weight:500;
+    padding:0 16px;color:var(--text);background:var(--surface);
+    border:1px solid var(--line);border-radius:100px;outline:none;
+  }
+  .search::placeholder{color:var(--muted-2)}
+  .search:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent)}
+
+  /* ===== شبكة الاستيكرات ===== */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 10px}
+  .card{display:flex;flex-direction:column}
+  .thumb{position:relative;aspect-ratio:1/1;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .ph{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:7px;text-align:center;padding:10px;
+    color:var(--muted-2);font-size:11px;font-weight:600;
+  }
+  .ph svg{width:28px;height:28px;opacity:.7}
+  .card-body{display:flex;flex-direction:column;flex:1;padding-top:9px}
+  .name{margin:0;font-size:15px;font-weight:700;line-height:1.35}
+  .price{margin:3px 0 0;font-size:14.5px;font-weight:700;color:var(--accent)}
+  .price small{font-size:11.5px;font-weight:500;color:var(--muted);margin-inline-start:6px}
+  .order{
+    margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px;
+    min-height:40px;padding:0 12px;border-radius:100px;
+    background:var(--accent);color:var(--on-accent);text-decoration:none;
+    font-size:13.5px;font-weight:800;letter-spacing:.2px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .order svg{width:15px;height:15px;flex:none}
+  .order:hover{background:var(--accent-dark)}
+  .order:active{transform:translateY(1px)}
+  .order:focus-visible{outline:3px solid color-mix(in srgb, var(--accent) 40%, transparent);outline-offset:2px}
+
+  .empty{margin:34px 0 12px;text-align:center;color:var(--muted);font-size:14px}
+
+  /* ===== الخدمات ===== */
+  .services{display:grid;grid-template-columns:1fr;gap:12px}
+  .service{
+    display:flex;flex-direction:column;gap:8px;
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:16px;
+  }
+  .service .ico{
+    width:40px;height:40px;border-radius:12px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:color-mix(in srgb, var(--accent) 14%, transparent);
+    color:var(--accent);
+  }
+  .service .ico svg{width:21px;height:21px}
+  .service h3{font-size:15.5px}
+  .service p{margin:0;color:var(--muted);font-size:13px;flex:1}
+  .service a{
+    margin-top:4px;display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
+    height:36px;padding:0 16px;border-radius:100px;
+    border:1px solid var(--accent);color:var(--accent);text-decoration:none;
+    font-size:13px;font-weight:800;
+  }
+  .service a:hover{background:color-mix(in srgb, var(--accent) 12%, transparent)}
+  .service a svg{width:14px;height:14px}
+
+  /* ===== الفوتر ===== */
+  .foot{margin-top:40px;border-top:1px solid var(--line);padding:30px 0}
+  .foot p{margin:0;text-align:center;color:var(--muted);font-size:12.5px;font-weight:500}
+  .foot p + p{margin-top:6px}
+  .foot a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+
+  /* ===== زر واتساب العايم ===== */
+  .fab{
+    position:fixed;bottom:16px;inset-inline-end:16px;z-index:20;
+    width:52px;height:52px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--accent);color:var(--on-accent);
+    box-shadow:0 6px 20px color-mix(in srgb, #000 55%, transparent);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .fab svg{width:25px;height:25px}
+  .fab:hover{background:var(--accent-dark)}
+
+  @media (min-width:640px){
+    body{font-size:16px}
+    .head{padding-top:18px}
+    .tagline{font-size:13px}
+    .nav button{font-size:15px;padding:12px 18px}
+    .hero-art{display:block}
+    .hero-in{grid-template-columns:1.02fr .98fr;align-items:center;gap:40px;padding-block:44px}
+    .grid{grid-template-columns:repeat(3,1fr);gap:26px 14px}
+    .name{font-size:16.5px}
+    .price{font-size:15.5px}
+    .services{grid-template-columns:repeat(2,1fr);gap:14px}
+    .service{padding:18px}
+    .foot{padding:36px 0}
+  }
+  @media (min-width:1000px){
+    .grid{grid-template-columns:repeat(4,1fr)}
+    .services{grid-template-columns:repeat(4,1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+
+<div class="announce" id="announce">Order on WhatsApp — no sign-up, no online payment</div>
+
+<header class="head">
+  <div class="wrap">
+    <div class="head-row">
+      <div class="head-left">
+      <button class="icon-btn" id="search-btn" type="button" aria-label="Search stickers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/>
+        </svg>
+      </button>
+
+      </div>
+
+      <a class="logo" href="#"><span class="mark" aria-hidden="true"></span><span id="shop-name">3mo Stickers</span></a>
+
+      <div class="head-right">
+      <button class="lang-btn" id="lang-btn" type="button" lang="ar" aria-label="Switch to Arabic">عربي</button>
+      <a class="icon-btn" id="head-wa" href="#" target="_blank" rel="noopener" aria-label="Order on WhatsApp">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.9.53 3.68 1.46 5.2L2 22l5.1-1.62a9.8 9.8 0 0 0 4.94 1.33h.01c5.43 0 9.84-4.4 9.84-9.84 0-2.63-1.02-5.1-2.88-6.96A9.78 9.78 0 0 0 12.04 2Zm0 1.8c2.15 0 4.17.84 5.69 2.36a7.99 7.99 0 0 1 2.36 5.68c0 4.44-3.61 8.04-8.05 8.04a8 8 0 0 1-4.1-1.13l-.3-.18-3.02.96.96-2.95-.19-.31a8 8 0 0 1-1.23-4.27c0-4.44 3.61-8.04 8.05-8.04h.03Zm-2.9 3.9c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.23.9 2.42 1.03 2.59.13.16 1.75 2.79 4.33 3.8 2.14.84 2.58.68 3.05.63.47-.04 1.5-.61 1.71-1.2.21-.6.21-1.1.15-1.2-.06-.11-.23-.17-.48-.29-.25-.13-1.5-.74-1.73-.82-.23-.09-.4-.13-.57.12-.17.25-.65.83-.8 1-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23a7.5 7.5 0 0 1-1.38-1.72c-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.44.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.36-.77-1.85-.2-.48-.4-.42-.56-.43h-.45Z"/></svg>
+      </a>
+      </div>
+    </div>
+    <p class="tagline" id="tagline">Laptop and phone stickers, laser engraving on wood, and logo design.</p>
+  </div>
+
+  <nav class="nav wrap" id="nav" aria-label="Sticker categories"></nav>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-in">
+    <div>
+      <h1 id="hero-title">Pick a sticker that feels like you</h1>
+      <p id="hero-sub">Tap Order on any sticker and a WhatsApp message opens with its name and price. Just hit send.</p>
+      <a class="cta" id="hero-cta" href="#" target="_blank" rel="noopener">
+        <span id="hero-cta-text">Order on WhatsApp</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </a>
+    </div>
+    <div class="hero-art" id="hero-art">
+      <div class="ph2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.8" cy="9" r="1.6"/><path d="M4 17.5 9.6 12l3.2 3.2 2.4-2.2 4.6 4.5"/>
+        </svg>
+        <span>صورة الهيرو</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="section-head">
+    <div>
+      <h2 id="products-title">Stickers</h2>
+      <p class="section-sub" id="products-sub"></p>
+    </div>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="search-row">
+    <input id="q" class="search" type="search" placeholder="Search stickers..." aria-label="Search stickers" autocomplete="off">
+  </div>
+
+  <div id="grid" class="grid" aria-live="polite"></div>
+  <p id="empty" class="empty" hidden>No sticker matches that name. Try another word.</p>
+
+  <section id="services-section">
+    <div class="section-head">
+      <div>
+        <h2 id="services-title">More services</h2>
+        <p class="section-sub" id="services-sub"></p>
+      </div>
+    </div>
+    <div class="services" id="services"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p id="foot-note">All prices are in Egyptian pounds. Delivery and payment are arranged on WhatsApp.</p>
+    <p><span id="foot-shop"></span> — <a id="foot-wa" href="#" target="_blank" rel="noopener">Order on WhatsApp</a></p>
+  </div>
+</footer>
+
+<a class="fab" id="fab" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.9.53 3.68 1.46 5.2L2 22l5.1-1.62a9.8 9.8 0 0 0 4.94 1.33h.01c5.43 0 9.84-4.4 9.84-9.84 0-2.63-1.02-5.1-2.88-6.96A9.78 9.78 0 0 0 12.04 2Zm0 1.8c2.15 0 4.17.84 5.69 2.36a7.99 7.99 0 0 1 2.36 5.68c0 4.44-3.61 8.04-8.05 8.04a8 8 0 0 1-4.1-1.13l-.3-.18-3.02.96.96-2.95-.19-.31a8 8 0 0 1-1.23-4.27c0-4.44 3.61-8.04 8.05-8.04h.03Zm-2.9 3.9c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.23.9 2.42 1.03 2.59.13.16 1.75 2.79 4.33 3.8 2.14.84 2.58.68 3.05.63.47-.04 1.5-.61 1.71-1.2.21-.6.21-1.1.15-1.2-.06-.11-.23-.17-.48-.29-.25-.13-1.5-.74-1.73-.82-.23-.09-.4-.13-.57.12-.17.25-.65.83-.8 1-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23a7.5 7.5 0 0 1-1.38-1.72c-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.44.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.36-.77-1.85-.2-.48-.4-.42-.56-.43h-.45Z"/></svg>
+</a>
+
+<noscript><p class="wrap">This page needs JavaScript to show the stickers. · الصفحة محتاجة الجافاسكريبت عشان تظهر الاستيكرات.</p></noscript>
+
+<script>
+/* ==========================================================================
+   1) الإعدادات — عدّل السطور دي بس
+   ========================================================================== */
+
+// رقم الواتساب اللي هتوصلك عليه الطلبات: بالصيغة الدولية، من غير + ومن غير مسافات.
+const WHATSAPP_NUMBER = "201030421694";
+
+// اسم المحل (نفسه في العربي والإنجليزي)
+const SHOP_NAME = "3mo Stickers";
+
+// صورة الهيرو الكبيرة. سيبها "" وهيظهر مكان بديل.
+const HERO_IMAGE = "stickers/lightning.jpg";
+
+// كل الكلام اللي في الصفحة، بالعربي والإنجليزي.
+// عايز تغيّر جملة؟ غيّرها هنا في النسختين.
+
+// عدّاد الزيارات: خدمة مجانية من غير تسجيل (abacus.jasoncameron.dev)
+// لو مش عايز عدّاد، خلي enabled: false
+const VISITS = {
+  enabled: true,
+  endpoint: "https://abacus.jasoncameron.dev",
+  namespace: "3mo-stickers-ahmed",
+  key: "home"
+};
+
+const I18N = {
+  en: {
+    pageTitle: "Order on WhatsApp",
+    announce: "Order on WhatsApp — no sign-up, no online payment",
+    tagline: "Laptop and phone stickers, laser engraving on wood, and logo design.",
+    heroTitle: "Pick a sticker that feels like you",
+    heroSub: "Tap Order on any sticker and a WhatsApp message opens with its name and price. Just hit send.",
+    heroCta: "Order on WhatsApp",
+    productsTitle: "Stickers",
+    productsSub: "Laptop, phone and notebook stickers in different sizes and shapes.",
+    servicesTitle: "More services",
+    servicesSub: "Not only stickers — we also laser-engrave MDF wood and design logos.",
+    searchPlaceholder: "Search stickers...",
+    empty: "No sticker matches that name. Try another word.",
+    countOne: "sticker",
+    countMany: "stickers",
+    all: "All",
+    orderBtn: "Order",
+    askPrice: "Ask for price",
+    footNote: "All prices are in Egyptian pounds. Delivery and payment are arranged on WhatsApp.",
+    photo: "Sticker photo",
+    langSwitch: "عربي",
+    langSwitchAria: "Switch to Arabic",
+    searchAria: "Search stickers",
+    navAria: "Sticker categories",
+    chatAria: "Chat on WhatsApp",
+    orderAria: "Order {name} on WhatsApp",
+    orderMsg: "Hi 👋 I'd like to order from {shop}:\n• {name} — {price} EGP\nCould you share the delivery details?",
+    serviceMsg: "Hi 👋 I'd like details about: {service}",
+    chatMsg: "Hi 👋 I have a question about {shop}"
+  },
+  ar: {
+    pageTitle: "الطلب على واتساب",
+    announce: "الطلب على واتساب — من غير تسجيل ولا دفع أونلاين",
+    tagline: "استيكرات لابتوب وموبايل، حفر ليزر على الخشب، وتصميم لوجو.",
+    heroTitle: "اختار استيكر يعبّر عنك",
+    heroSub: "دوس «اطلب» على أي استيكر، وهتلاقي رسالة واتساب جاهزة فيها اسم الاستيكر وسعره. ابعت وبس.",
+    heroCta: "اطلب على واتساب",
+    productsTitle: "الاستيكرات",
+    productsSub: "استيكرات لاصقة للابتوب والموبايل والدفتر. مقاسات وأشكال مختلفة.",
+    servicesTitle: "خدمات تانية",
+    servicesSub: "مش استيكرات بس — بنعمل حفر ليزر على خشب MDF وتصميم لوجو كمان.",
+    searchPlaceholder: "دوّر على استيكر...",
+    empty: "مفيش استيكر بالاسم ده. جرّب كلمة تانية.",
+    countOne: "استيكر واحد",
+    countMany: "استيكر",
+    all: "الكل",
+    orderBtn: "اطلب",
+    askPrice: "اسأل عن السعر",
+    footNote: "الأسعار بالجنيه المصري. التوصيل وطريقة الدفع بيتفق عليها على واتساب.",
+    photo: "صور الاستيكر هنا",
+    langSwitch: "EN",
+    langSwitchAria: "Switch to English",
+    searchAria: "ابحث في الاستيكرات",
+    navAria: "أقسام الاستيكرات",
+    chatAria: "تواصل على واتساب",
+    orderAria: "اطلب {name} على واتساب",
+    orderMsg: "مرحبًا 👋 عايز أطلب من {shop}:\n• {name} — {price} EGP\nممكن تفاصيل التوصيل؟",
+    serviceMsg: "مرحبًا 👋 عايز أعرف تفاصيل عن: {service}",
+    chatMsg: "مرحبًا 👋 عندي سؤال عن {shop}"
+  }
+};
+
+
+/* ==========================================================================
+   2) الاستيكرات — كل استيكر سطر واحد جوه [ ] وبينهم فاصلة ,
+
+     { name: "Spider-Man Travel Pack", nameAr: "سبايدرمان", price: 10, tag: "Laptop", tagAr: "لابتوب", image: "stickers/spiderman.jpg" },
+
+   name    : الاسم بالإنجليزي
+   nameAr  : الاسم بالعربي
+   price   : السعر بالأرقام بس (كلمة EGP بتظهر لوحدها جنبه)
+   tag     : القسم بالإنجليزي (هو اللي بيتفلتر بيه)
+   tagAr   : القسم بالعربي
+   image   : مسار الصورة، زي "stickers/laptop-1.jpg"
+
+   أسهل طريقة تعدّل بيها: افتح admin.html — بيقرا الملف ده ويعدّل الأسماء والأسعار
+   ويضيف ويحذف، وبعدين تنزّل نسخة جديدة من index.html.
+   ========================================================================== */
+
+/* STICKERS-START */
+const STICKERS = [
+  { name: "Spider-Man Travel Pack", nameAr: "سبايدرمان مع استيكرات السفر", price: 10, tag: "Laptop", tagAr: "لابتوب", image: "stickers/spiderman.jpg" },
+  { name: "Black Lightning",        nameAr: "برق أسود",                    price: 10, tag: "Laptop", tagAr: "لابتوب", image: "stickers/lightning.jpg" },
+  { name: "Lightning Star",         nameAr: "نجمة البرق",                  price: 10, tag: "Laptop", tagAr: "لابتوب", image: "stickers/star.jpg" },
+  { name: "Sneaker Boxes",          nameAr: "برج علب الجزمة",              price: 10, tag: "Laptop", tagAr: "لابتوب", image: "stickers/sneakers.jpg" },
+  { name: "BMW M Logo",             nameAr: "لوجو BMW M",                  price: 10, tag: "Laptop", tagAr: "لابتوب", image: "stickers/bmw-m.jpg" },
+  { name: "Physics Formulas Skin",  nameAr: "سكين لابتوب بالمعادلات",      price: 10, tag: "Skins",  tagAr: "سكينات", image: "stickers/laptop-skin.jpg" },
+];
+/* STICKERS-END */
+
+
+/* ==========================================================================
+   3) الخدمات — كل خدمة سطر واحد، وبنفس الطريقة
+
+     { title: "Laptop Stickers", titleAr: "استيكرات لابتوب", desc: "...", descAr: "...", icon: "laptop" },
+
+   icon: واحد من دول — laptop / phone / laser / logo
+   ========================================================================== */
+
+const SERVICES = [
+  { title: "Laptop Stickers",     titleAr: "استيكرات لابتوب",      desc: "Many sizes and shapes, with your name if you like.", descAr: "مقاسات وأشكال مختلفة، وبالاسم لو تحب.", icon: "laptop" },
+  { title: "Phone Case Stickers", titleAr: "استيكرات ظهر الموبايل", desc: "Cut to fit your phone model.",                       descAr: "مقاسة على موديل موبايلك بالظبط.",       icon: "phone"  },
+  { title: "Laser on MDF Wood",   titleAr: "حفر ليزر على خشب MDF",  desc: "Names or logos engraved on MDF wood.",               descAr: "بالاسم أو اللوجو على قطع خشب.",          icon: "laser"  },
+  { title: "Logo Design",         titleAr: "تصميم لوجو",           desc: "A clean logo for your project or page.",             descAr: "لوجو نضيف لمشروعك أو صفحتك.",           icon: "logo"   },
+];
+
+
+/* ==========================================================================
+   4) الكود اللي بيبني الصفحة — مش محتاج تعدّل فيه
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  var grid = document.getElementById("grid");
+  var emptyMsg = document.getElementById("empty");
+  var search = document.getElementById("q");
+  var nav = document.getElementById("nav");
+  var count = document.getElementById("count");
+  var productsTitle = document.getElementById("products-title");
+  var servicesBox = document.getElementById("services");
+  var langBtn = document.getElementById("lang-btn");
+
+  var activeTag = "";   // "" يعني كل الأقسام
+  var lang = "en";
+
+  /* ---------- اللغة ---------- */
+
+  function savedLang() {
+    try {
+      var v = localStorage.getItem("sticker-lang");
+      if (v === "ar" || v === "en") return v;
+    } catch (e) {}
+    return "en";
+  }
+
+  // بيرجّع جملة من I18N وبيبدّل {shop} و{name} اللي جواها
+  function t(key, vars) {
+    var pack = I18N[lang] || I18N.en;
+    var str = (pack[key] !== undefined) ? pack[key] : I18N.en[key];
+    if (vars && typeof str === "string") {
+      for (var k in vars) {
+        if (Object.prototype.hasOwnProperty.call(vars, k)) {
+          str = str.split("{" + k + "}").join(vars[k]);
+        }
+      }
+    }
+    return str;
+  }
+
+  function nameOf(item) { return (lang === "ar" && item.nameAr) ? item.nameAr : item.name; }
+  function tagOf(item) { return (lang === "ar" && item.tagAr) ? item.tagAr : item.tag; }
+  function titleOf(s) { return (lang === "ar" && s.titleAr) ? s.titleAr : s.title; }
+  function descOf(s) { return (lang === "ar" && s.descAr) ? s.descAr : s.desc; }
+
+  function countLabel(n) {
+    if (lang === "ar") return n === 1 ? t("countOne") : n + " " + t("countMany");
+    return n + " " + (n === 1 ? t("countOne") : t("countMany"));
+  }
+
+  function labelForTag(key) {
+    for (var i = 0; i < STICKERS.length; i++) {
+      if (STICKERS[i].tag === key) return tagOf(STICKERS[i]);
+    }
+    return key;
+  }
+
+  /* ---------- واتساب ---------- */
+
+  function waLink(text) {
+    return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
+  }
+
+  function orderText(item) {
+    return t("orderMsg", { shop: SHOP_NAME, name: nameOf(item), price: item.price });
+  }
+
+  function serviceText(s) {
+    return t("serviceMsg", { service: titleOf(s) });
+  }
+
+  function chatLink() {
+    return waLink(t("chatMsg", { shop: SHOP_NAME }));
+  }
+
+  /* ---------- أيقونات ---------- */
+
+  var waIcon =
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+    '<path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.9.53 3.68 1.46 5.2L2 22l5.1-1.62a9.8 9.8 0 0 0 4.94 1.33h.01c5.43 0 9.84-4.4 9.84-9.84 0-2.63-1.02-5.1-2.88-6.96A9.78 9.78 0 0 0 12.04 2Zm0 1.8c2.15 0 4.17.84 5.69 2.36a7.99 7.99 0 0 1 2.36 5.68c0 4.44-3.61 8.04-8.05 8.04a8 8 0 0 1-4.1-1.13l-.3-.18-3.02.96.96-2.95-.19-.31a8 8 0 0 1-1.23-4.27c0-4.44 3.61-8.04 8.05-8.04h.03Zm-2.9 3.9c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.23.9 2.42 1.03 2.59.13.16 1.75 2.79 4.33 3.8 2.14.84 2.58.68 3.05.63.47-.04 1.5-.61 1.71-1.2.21-.6.21-1.1.15-1.2-.06-.11-.23-.17-.48-.29-.25-.13-1.5-.74-1.73-.82-.23-.09-.4-.13-.57.12-.17.25-.65.83-.8 1-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23a7.5 7.5 0 0 1-1.38-1.72c-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.44.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.36-.77-1.85-.2-.48-.4-.42-.56-.43h-.45Z"/></svg>';
+
+  var ICONS = {
+    laptop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="10" rx="1.6"/><path d="M2 18.5h20"/></svg>',
+    phone:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M11 18.5h2"/></svg>',
+    laser:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v5"/><path d="m6 10 6-3 6 3"/><path d="M4 21h16"/><path d="M8 21v-5h8v5"/></svg>',
+    logo:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/></svg>'
+  };
+
+  function placeholder() {
+    var box = document.createElement("div");
+    box.className = "ph";
+    box.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<rect x="3" y="3" width="18" height="18" rx="4"/>' +
+      '<circle cx="8.8" cy="9" r="1.6"/>' +
+      '<path d="M4 17.5 9.6 12l3.2 3.2 2.4-2.2 4.6 4.5"/></svg>' +
+      '<span>' + t("photo") + '</span>';
+    return box;
+  }
+
+  /* ---------- الكروت ---------- */
+
+  function makeCard(item) {
+    var card = document.createElement("article");
+    card.className = "card";
+
+    var thumb = document.createElement("div");
+    thumb.className = "thumb";
+
+    var src = (item.image || "").trim();
+    if (src) {
+      var img = document.createElement("img");
+      img.src = src;
+      img.alt = nameOf(item);
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.width = 400;
+      img.height = 400;
+      img.addEventListener("error", function () {
+        img.remove();
+        thumb.appendChild(placeholder());
+      });
+      thumb.appendChild(img);
+    } else {
+      thumb.appendChild(placeholder());
+    }
+
+    var body = document.createElement("div");
+    body.className = "card-body";
+
+    var name = document.createElement("h3");
+    name.className = "name";
+    name.textContent = nameOf(item);
+
+    var price = document.createElement("p");
+    price.className = "price";
+    price.textContent = item.price;
+    var unit = document.createElement("small");
+    unit.textContent = "EGP";
+    price.appendChild(unit);
+
+    var order = document.createElement("a");
+    order.className = "order";
+    order.href = waLink(orderText(item));
+    order.target = "_blank";
+    order.rel = "noopener";
+    order.setAttribute("aria-label", t("orderAria", { name: nameOf(item) }));
+    order.innerHTML = waIcon + "<span>" + t("orderBtn") + "</span>";
+
+    body.appendChild(name);
+    body.appendChild(price);
+    body.appendChild(order);
+    card.appendChild(thumb);
+    card.appendChild(body);
+    return card;
+  }
+
+  function makeService(s) {
+    var el = document.createElement("div");
+    el.className = "service";
+
+    var ico = document.createElement("div");
+    ico.className = "ico";
+    ico.innerHTML = ICONS[s.icon] || ICONS.logo;
+
+    var title = document.createElement("h3");
+    title.textContent = titleOf(s);
+
+    var desc = document.createElement("p");
+    desc.textContent = descOf(s);
+
+    var link = document.createElement("a");
+    link.href = waLink(serviceText(s));
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.innerHTML = "<span>" + t("askPrice") + "</span>" +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+
+    el.appendChild(ico);
+    el.appendChild(title);
+    el.appendChild(desc);
+    el.appendChild(link);
+    return el;
+  }
+
+  /* ---------- الرسم ---------- */
+
+  function render() {
+    var term = search.value.trim().toLowerCase();
+    var frag = document.createDocumentFragment();
+    var shown = 0;
+
+    STICKERS.forEach(function (item) {
+      if (!item || !item.name) return;
+      if (activeTag && item.tag !== activeTag) return;
+      if (term && nameOf(item).toLowerCase().indexOf(term) === -1) return;
+      frag.appendChild(makeCard(item));
+      shown++;
+    });
+
+    grid.textContent = "";
+    grid.appendChild(frag);
+    emptyMsg.hidden = shown !== 0;
+    count.textContent = countLabel(shown);
+    productsTitle.textContent = activeTag ? labelForTag(activeTag) : t("productsTitle");
+  }
+
+  function buildNav() {
+    var keys = [];
+    STICKERS.forEach(function (item) {
+      if (item && item.tag && keys.indexOf(item.tag) === -1) keys.push(item.tag);
+    });
+
+    nav.textContent = "";
+    [""].concat(keys).forEach(function (key) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = key ? labelForTag(key) : t("all");
+      btn.setAttribute("aria-current", key === activeTag ? "true" : "false");
+      btn.addEventListener("click", function () {
+        activeTag = key;
+        Array.prototype.forEach.call(nav.children, function (b) {
+          b.setAttribute("aria-current", b === btn ? "true" : "false");
+        });
+        render();
+      });
+      nav.appendChild(btn);
+    });
+  }
+
+  function buildServices() {
+    servicesBox.textContent = "";
+    SERVICES.forEach(function (s) { servicesBox.appendChild(makeService(s)); });
+  }
+
+  /* ---------- تبديل اللغة ---------- */
+
+  function applyLang() {
+    var html = document.documentElement;
+    html.lang = lang;
+    html.dir = (lang === "ar") ? "rtl" : "ltr";
+    document.title = SHOP_NAME + " | " + t("pageTitle");
+
+    document.getElementById("shop-name").textContent = SHOP_NAME;
+    document.getElementById("announce").textContent = t("announce");
+    document.getElementById("tagline").textContent = t("tagline");
+    document.getElementById("hero-title").textContent = t("heroTitle");
+    document.getElementById("hero-sub").textContent = t("heroSub");
+    document.getElementById("hero-cta-text").textContent = t("heroCta");
+    document.getElementById("products-sub").textContent = t("productsSub");
+    document.getElementById("services-title").textContent = t("servicesTitle");
+    document.getElementById("services-sub").textContent = t("servicesSub");
+    document.getElementById("foot-note").textContent = t("footNote");
+    document.getElementById("foot-shop").textContent = SHOP_NAME;
+    document.getElementById("foot-wa").textContent = t("heroCta");
+    emptyMsg.textContent = t("empty");
+    search.placeholder = t("searchPlaceholder");
+    search.setAttribute("aria-label", t("searchAria"));
+    document.getElementById("search-btn").setAttribute("aria-label", t("searchAria"));
+    document.getElementById("head-wa").setAttribute("aria-label", t("heroCta"));
+    document.getElementById("fab").setAttribute("aria-label", t("chatAria"));
+    nav.setAttribute("aria-label", t("navAria"));
+    langBtn.textContent = t("langSwitch");
+    langBtn.setAttribute("aria-label", t("langSwitchAria"));
+    langBtn.setAttribute("lang", lang === "ar" ? "en" : "ar");
+
+    var link = chatLink();
+    document.getElementById("hero-cta").href = link;
+    document.getElementById("head-wa").href = link;
+    document.getElementById("fab").href = link;
+    document.getElementById("foot-wa").href = link;
+
+    buildServices();
+    buildNav();
+    render();
+    html.classList.remove("i18n-loading");
+  }
+
+  langBtn.addEventListener("click", function () {
+    lang = (lang === "ar") ? "en" : "ar";
+    try { localStorage.setItem("sticker-lang", lang); } catch (e) {}
+    applyLang();
+  });
+
+  search.addEventListener("input", render);
+
+  document.getElementById("search-btn").addEventListener("click", function () {
+    search.focus();
+    search.scrollIntoView({ block: "center", behavior: "smooth" });
+  });
+
+  /* ---------- حاجات بتتعمل مرة واحدة ---------- */
+
+  // لون شريط المتصفح وأيقونة التاب بياخدوا اللون من نفس المتغيرات
+  var css = getComputedStyle(document.documentElement);
+  var bgColor = css.getPropertyValue("--bg").trim();
+  var accentColor = css.getPropertyValue("--accent").trim();
+  var metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme && bgColor) metaTheme.setAttribute("content", bgColor);
+  var icon = document.querySelector('link[rel="icon"]');
+  if (icon && bgColor && accentColor) {
+    icon.setAttribute("href", "data:image/svg+xml," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+      '<rect width="64" height="64" rx="16" fill="' + bgColor + '"/>' +
+      '<circle cx="32" cy="32" r="14" fill="' + accentColor + '"/></svg>'
+    ));
+  }
+
+  // صورة الهيرو لو موجودة
+  if (HERO_IMAGE.trim()) {
+    var heroArt = document.getElementById("hero-art");
+    var heroImg = document.createElement("img");
+    heroImg.src = HERO_IMAGE;
+    heroImg.alt = "";
+    heroImg.decoding = "async";
+    heroImg.addEventListener("load", function () {
+      var ph = heroArt.querySelector(".ph2");
+      if (ph) ph.remove();
+    });
+    heroImg.addEventListener("error", function () { heroImg.remove(); });
+    heroArt.appendChild(heroImg);
+  }
+
+  // عدّاد الزيارات — لو الخدمة وقعت، الصفحة بتكمل عادي من غيره
+  (function () {
+    if (typeof VISITS === "undefined" || !VISITS.enabled) return;
+    try {
+      fetch(VISITS.endpoint + "/hit/" + VISITS.namespace + "/" + VISITS.key, { mode: "cors", cache: "no-store" })
+        .catch(function () {});
+    } catch (e) {}
+  })();
+
+  lang = savedLang();
+  applyLang();
+})();
+
+</script>
+</body>
+</html>
