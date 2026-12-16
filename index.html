@@ -359,9 +359,21 @@
   .cart-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .cart-list{flex:1;overflow-y:auto;padding:4px 18px}
   .cart-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  @media (max-width:430px){.cart-item{gap:9px}.cart-list{padding:4px 14px}.cart-thumb{width:50px;height:50px}}
   .cart-item:last-child{border-bottom:0}
   .cart-thumb{width:56px;height:56px;flex:none;border-radius:12px;object-fit:cover;background:var(--surface);border:1px solid var(--line)}
-  .cart-name{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.35}
+  .cart-name{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+  .qty{display:inline-flex;align-items:center;height:32px;border:1px solid var(--line);border-radius:100px;background:var(--bg);overflow:hidden}
+  .qty-btn{
+    width:30px;height:32px;flex:none;border:0;background:none;color:var(--accent);
+    font-family:inherit;font-size:17px;font-weight:800;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;
+  }
+  .qty-btn:hover:not(:disabled){background:color-mix(in srgb, var(--accent) 10%, transparent)}
+  .qty-btn:disabled{color:var(--muted-2);cursor:default}
+  .qty-btn:focus{outline:none}
+  .qty-btn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .qty-num{min-width:26px;text-align:center;font-size:13.5px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
   .cart-remove{
     width:32px;height:32px;flex:none;border-radius:50%;cursor:pointer;
     border:1px solid var(--line);background:none;color:var(--muted);
@@ -719,7 +731,11 @@ const I18N = {
     removeAria: "Remove {name} from the cart",
     cartEmpty: "Your cart is empty. Tap Add to cart on any sticker.",
     orderNow: "Order now",
+    qtyAria: "Quantity of {name}",
+    qtyPlus: "Add one more {name}",
+    qtyMinus: "Remove one {name}",
     cartMsgHead: "Hi 👋 I'd like to order from {shop}:",
+    cartMsgTotal: "Total: {n}",
     cartMsgFoot: "Prices on request. Could you share the price and the delivery details?",
     chatAria: "Chat on WhatsApp",
     instagram: "Instagram",
@@ -776,7 +792,11 @@ const I18N = {
     removeAria: "شيل {name} من السلة",
     cartEmpty: "السلة فاضية. دوس «أضف للسلة» على أي استيكر.",
     orderNow: "أوردر ناو",
+    qtyAria: "كمية {name}",
+    qtyPlus: "زوّد {name} واحد",
+    qtyMinus: "قلّل {name} واحد",
     cartMsgHead: "مرحبًا 👋 عايز أطلب من {shop}:",
+    cartMsgTotal: "الإجمالي: {n}",
     cartMsgFoot: "السعر عند الطلب. ممكن السعر وتفاصيل التوصيل؟",
     chatAria: "تواصل على واتساب",
     instagram: "إنستجرام",
@@ -1009,37 +1029,88 @@ const SERVICES = [
   /* ---------- السلة ---------- */
 
   var CART_KEY = "sticker-cart";
-  var cartIds = cartLoad();
+  var cart = cartLoad();
 
   function cartLoad() {
     try {
       var raw = localStorage.getItem(CART_KEY);
       var arr = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(arr)) return [];
-      return arr.filter(function (x) { return typeof x === "string" && x; });
+      var out = [];
+      arr.forEach(function (x) {
+        var img = typeof x === "string" ? x : (x && x.img ? String(x.img) : "");
+        if (!img) return;
+        var q = (x && typeof x === "object") ? parseInt(x.qty, 10) : 1;
+        if (!isFinite(q) || q < 1) q = 1;
+        if (q > 99) q = 99;
+        var hit = null;
+        for (var i = 0; i < out.length; i++) { if (out[i].img === img) { hit = out[i]; break; } }
+        if (hit) hit.qty = Math.min(99, hit.qty + q); else out.push({ img: img, qty: q });
+      });
+      return out;
     } catch (e) { return []; }
   }
 
   function cartSave() {
-    try { localStorage.setItem(CART_KEY, JSON.stringify(cartIds)); } catch (e) {}
+    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
   }
 
-  function cartHas(img) { return cartIds.indexOf(img) !== -1; }
+  function cartFind(img) {
+    for (var i = 0; i < cart.length; i++) { if (cart[i].img === img) return cart[i]; }
+    return null;
+  }
+
+  function cartHas(img) { return !!cartFind(img); }
+
+  function cartTotal() {
+    var n = 0;
+    cart.forEach(function (x) { n += x.qty; });
+    return n;
+  }
 
   function cartToggle(img) {
     if (!img) return;
-    var at = cartIds.indexOf(img);
-    if (at === -1) cartIds.push(img); else cartIds.splice(at, 1);
+    var hit = cartFind(img);
+    if (hit) cart.splice(cart.indexOf(hit), 1);
+    else cart.push({ img: img, qty: 1 });
     cartSave();
     syncCart();
   }
 
-  function cartItems() {
-    return cartIds.map(function (id) {
-      for (var i = 0; i < STICKERS.length; i++) {
-        if (STICKERS[i] && STICKERS[i].image === id) return STICKERS[i];
-      }
-      return null;
+  function cartRemove(img) {
+    var hit = cartFind(img);
+    if (!hit) return;
+    cart.splice(cart.indexOf(hit), 1);
+    cartSave();
+    syncCart();
+    var close = document.getElementById("cart-close");
+    if (close) close.focus();
+  }
+
+  function cartSetQty(img, qty) {
+    var hit = cartFind(img);
+    if (!hit) return;
+    var q = parseInt(qty, 10);
+    if (!isFinite(q)) return;
+    if (q < 1) q = 1;
+    if (q > 99) q = 99;
+    if (q === hit.qty) return;
+    hit.qty = q;
+    cartSave();
+    syncCart();
+  }
+
+  function stickerFor(img) {
+    for (var i = 0; i < STICKERS.length; i++) {
+      if (STICKERS[i] && STICKERS[i].image === img) return STICKERS[i];
+    }
+    return null;
+  }
+
+  function cartLines() {
+    return cart.map(function (x) {
+      var st = stickerFor(x.img);
+      return st ? { sticker: st, img: x.img, qty: x.qty } : null;
     }).filter(Boolean);
   }
 
@@ -1048,11 +1119,13 @@ const SERVICES = [
     return base + String(img || "").replace(/^\.?\//, "");
   }
 
-  function cartMessage(items) {
-    var lines = items.map(function (it) {
-      return "• " + nameOf(it) + "\n" + siteUrl(it.image);
+  function cartMessage(lines, total) {
+    var body = lines.map(function (ln) {
+      var head = "• " + nameOf(ln.sticker) + (ln.qty > 1 ? " × " + ln.qty : "");
+      return head + "\n" + siteUrl(ln.img);
     });
-    return t("cartMsgHead", { shop: SHOP_NAME }) + "\n" + lines.join("\n") + "\n" + t("cartMsgFoot");
+    return t("cartMsgHead", { shop: SHOP_NAME }) + "\n" + body.join("\n") + "\n" +
+      t("cartMsgTotal", { n: countLabel(total) }) + "\n" + t("cartMsgFoot");
   }
 
   function syncAddBtn(btn, img) {
@@ -1064,13 +1137,14 @@ const SERVICES = [
     btn.setAttribute("aria-pressed", on ? "true" : "false");
   }
 
-  function cartRow(item) {
+  function cartRow(line) {
+    var item = line.sticker;
     var row = document.createElement("div");
     row.className = "cart-item";
 
     var img = document.createElement("img");
     img.className = "cart-thumb";
-    img.src = item.image;
+    img.src = line.img;
     img.alt = "";
     img.loading = "lazy";
 
@@ -1078,32 +1152,77 @@ const SERVICES = [
     nm.className = "cart-name";
     nm.textContent = nameOf(item);
 
+    var qty = document.createElement("div");
+    qty.className = "qty";
+    qty.setAttribute("role", "group");
+    qty.setAttribute("aria-label", t("qtyAria", { name: nameOf(item) }));
+
+    var minus = document.createElement("button");
+    minus.type = "button";
+    minus.className = "qty-btn";
+    minus.setAttribute("data-img", line.img);
+    minus.setAttribute("data-act", "minus");
+    minus.innerHTML = "&minus;";
+    minus.disabled = line.qty <= 1;
+    minus.setAttribute("aria-label", t("qtyMinus", { name: nameOf(item) }));
+    minus.addEventListener("click", function () { cartSetQty(line.img, line.qty - 1); focusQty(line.img, "minus"); });
+
+    var num = document.createElement("span");
+    num.className = "qty-num";
+    num.textContent = String(line.qty);
+
+    var plus = document.createElement("button");
+    plus.type = "button";
+    plus.className = "qty-btn";
+    plus.setAttribute("data-img", line.img);
+    plus.setAttribute("data-act", "plus");
+    plus.innerHTML = "+";
+    plus.disabled = line.qty >= 99;
+    plus.setAttribute("aria-label", t("qtyPlus", { name: nameOf(item) }));
+    plus.addEventListener("click", function () { cartSetQty(line.img, line.qty + 1); focusQty(line.img, "plus"); });
+
+    qty.appendChild(minus);
+    qty.appendChild(num);
+    qty.appendChild(plus);
+
     var rm = document.createElement("button");
     rm.type = "button";
     rm.className = "cart-remove";
     rm.innerHTML = "&times;";
     rm.setAttribute("aria-label", t("removeAria", { name: nameOf(item) }));
-    rm.addEventListener("click", function () { cartToggle(item.image); });
+    rm.addEventListener("click", function () { cartRemove(line.img); });
 
     row.appendChild(img);
     row.appendChild(nm);
+    row.appendChild(qty);
     row.appendChild(rm);
     return row;
   }
 
-  function syncCart() {
-    var items = cartItems();
-    var n = items.length;
-    var label = countLabel(n);
+  function focusQty(img, act) {
+    var btns = document.querySelectorAll(".qty-btn");
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute("data-img") === img && btns[i].getAttribute("data-act") === act && !btns[i].disabled) {
+        btns[i].focus();
+        return;
+      }
+    }
+    var close = document.getElementById("cart-close");
+    if (close) close.focus();
+  }
 
-    ["cart-count"].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) { el.textContent = n > 99 ? "99+" : String(n); el.hidden = n === 0; }
-    });
+  function syncCart() {
+    var lines = cartLines();
+    var n = cartTotal();
+    var label = countLabel(n);
+    var shown = n > 99 ? "99+" : String(n);
+
+    var badge = document.getElementById("cart-count");
+    if (badge) { badge.textContent = shown; badge.hidden = n === 0; }
 
     var fab = document.getElementById("fab-cart");
     fab.hidden = n === 0;
-    document.getElementById("fab-cart-count").textContent = String(n);
+    document.getElementById("fab-cart-count").textContent = shown;
 
     var aria = t("cartAria", { n: label });
     document.getElementById("cart-btn").setAttribute("aria-label", aria);
@@ -1111,7 +1230,7 @@ const SERVICES = [
 
     var list = document.getElementById("cart-list");
     list.textContent = "";
-    items.forEach(function (it) { list.appendChild(cartRow(it)); });
+    lines.forEach(function (ln) { list.appendChild(cartRow(ln)); });
 
     var empty = document.getElementById("cart-empty");
     empty.textContent = t("cartEmpty");
@@ -1122,7 +1241,7 @@ const SERVICES = [
 
     var order = document.getElementById("cart-order");
     order.innerHTML = waIcon + "<span>" + t("orderNow") + "</span>";
-    order.href = n ? waLink(cartMessage(items)) : "#";
+    order.href = n ? waLink(cartMessage(lines, n)) : "#";
     order.setAttribute("aria-disabled", n ? "false" : "true");
 
     Array.prototype.forEach.call(document.querySelectorAll(".add-btn"), function (b) {
