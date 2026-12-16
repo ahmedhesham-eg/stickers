@@ -305,6 +305,21 @@
   .service a:hover{background:color-mix(in srgb, var(--accent) 12%, transparent)}
   .service a svg{width:14px;height:14px}
 
+  /* ===== عرض المزيد ===== */
+  .more-row{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:20px 0 6px}
+  .more-row[hidden]{display:none}
+  .more-btn{
+    display:inline-flex;align-items:center;gap:7px;
+    height:40px;padding:0 18px;border-radius:100px;
+    border:1px solid var(--accent);background:var(--surface);color:var(--accent);
+    font-family:inherit;font-size:13.5px;font-weight:800;line-height:1;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .more-btn:hover{background:color-mix(in srgb, var(--accent) 10%, transparent)}
+  .more-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .more-btn svg{width:14px;height:14px;flex:none}
+  .more-btn[hidden]{display:none}
+
   /* ===== إنستجرام ===== */
   #ig-section{margin-top:26px}
   .ig-card{
@@ -476,6 +491,16 @@
 
   <div id="grid" class="grid" aria-live="polite"></div>
   <p id="empty" class="empty" hidden>No sticker matches that name. Try another word.</p>
+  <div class="more-row" id="more-row" hidden>
+    <button class="more-btn" id="more-btn" type="button" aria-controls="grid">
+      <span id="more-btn-text">Show more</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <button class="more-btn" id="less-btn" type="button" aria-controls="grid" hidden>
+      <span id="less-btn-text">Show less</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+    </button>
+  </div>
   </section>
 
   <section id="services-section">
@@ -577,6 +602,8 @@ const I18N = {
     catSoon: "Coming soon",
     catEmpty: "Nothing in this category yet. Message me on WhatsApp and tell me what you're after.",
     catAria: "Show {name} stickers",
+    more: "Show more",
+    less: "Show less",
     chatAria: "Chat on WhatsApp",
     instagram: "Instagram",
     instagramAria: "Instagram profile (opens in a new tab)",
@@ -620,6 +647,8 @@ const I18N = {
     catSoon: "قريبًا",
     catEmpty: "لسه مفيش استيكرات في القسم ده. كلّمني على واتساب وقولي بتدور على إيه.",
     catAria: "اعرض استيكرات {name}",
+    more: "عرض المزيد",
+    less: "عرض أقل",
     chatAria: "تواصل على واتساب",
     instagram: "إنستجرام",
     instagramAria: "صفحة إنستجرام (بتفتح في تاب جديد)",
@@ -688,8 +717,14 @@ const SERVICES = [
   var productsTitle = document.getElementById("products-title");
   var servicesBox = document.getElementById("services");
   var langBtn = document.getElementById("lang-btn");
+  var moreRow = document.getElementById("more-row");
+  var moreBtn = document.getElementById("more-btn");
+  var lessBtn = document.getElementById("less-btn");
 
   var activeTag = "";   // "" يعني كل الأقسام، غير كده هو id القسم
+  var FIRST_SHOWN = 4;  // عدد الكروت اللي بتظهر أول ما الصفحة تفتح
+  var MORE_STEP = 12;   // كل ضغطة على «عرض المزيد» بتزود كام كارت
+  var shownCount = FIRST_SHOWN;
   var lang = "en";
 
   /* ---------- اللغة ---------- */
@@ -933,26 +968,38 @@ const SERVICES = [
 
   /* ---------- الرسم ---------- */
 
+  function updateMoreRow(total, term) {
+    if (!moreRow) return;
+    if (term || total <= FIRST_SHOWN) { moreRow.hidden = true; return; }
+    moreRow.hidden = false;
+    moreBtn.hidden = shownCount >= total;
+    lessBtn.hidden = shownCount <= FIRST_SHOWN;
+  }
+
   function render() {
     var term = search.value.trim().toLowerCase();
-    var frag = document.createDocumentFragment();
-    var shown = 0;
+    var matches = [];
 
     STICKERS.forEach(function (item) {
       if (!item || !item.name) return;
       if (activeTag && catIdOf(item) !== activeTag) return;
       if (term && nameOf(item).toLowerCase().indexOf(term) === -1) return;
-      frag.appendChild(makeCard(item));
-      shown++;
+      matches.push(item);
     });
+
+    var total = matches.length;
+    var visible = term ? total : Math.min(shownCount, total);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < visible; i++) frag.appendChild(makeCard(matches[i]));
 
     grid.textContent = "";
     grid.appendChild(frag);
-    emptyMsg.hidden = shown !== 0;
-    if (shown === 0) {
+    emptyMsg.hidden = total !== 0;
+    if (total === 0) {
       emptyMsg.textContent = (term || !activeTag) ? t("empty") : t("catEmpty");
     }
-    count.textContent = countLabel(shown);
+    count.textContent = countLabel(total);
+    updateMoreRow(total, term);
     productsTitle.textContent = activeTag ? labelForCat(activeTag) : t("productsTitle");
     var activeCat = null;
     if (activeTag) {
@@ -966,6 +1013,7 @@ const SERVICES = [
   /* الفلترة واحدة: نفس الحالة اللي النافبار والأقسام بيحركوها */
   function setFilter(key, opts) {
     activeTag = key || "";
+    shownCount = FIRST_SHOWN;
     syncFilterUI();
     render();
     if (opts && opts.scroll) {
@@ -1095,6 +1143,8 @@ const SERVICES = [
     document.getElementById("services-title").textContent = t("servicesTitle");
     document.getElementById("services-sub").textContent = t("servicesSub");
     document.getElementById("foot-note").textContent = t("footNote");
+    document.getElementById("more-btn-text").textContent = t("more");
+    document.getElementById("less-btn-text").textContent = t("less");
     document.getElementById("foot-shop").textContent = SHOP_NAME;
     document.getElementById("foot-wa").textContent = t("heroCta");
     emptyMsg.textContent = t("empty");
@@ -1137,9 +1187,24 @@ const SERVICES = [
     applyLang();
   });
 
-  search.addEventListener("input", render);
+  search.addEventListener("input", function () {
+    shownCount = FIRST_SHOWN;
+    render();
+  });
 
   clearFilter.addEventListener("click", function () { setFilter(""); });
+
+  moreBtn.addEventListener("click", function () {
+    shownCount += MORE_STEP;
+    render();
+  });
+
+  lessBtn.addEventListener("click", function () {
+    shownCount = FIRST_SHOWN;
+    render();
+    var box = document.getElementById("products");
+    if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 
   document.getElementById("search-btn").addEventListener("click", function () {
     search.focus();
