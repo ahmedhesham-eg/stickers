@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تعديل الاستيكرات · 3mo Stickers</title>
+<meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -80,9 +81,131 @@
   .pprice small{font-size:11px;font-weight:500;color:var(--muted);margin-inline-start:6px}
   .pbtn{display:block;text-align:center;background:var(--accent);color:#fff;border-radius:100px;padding:8px;font-size:12.5px;font-weight:800;text-decoration:none}
   .hide{display:none !important}
+  /* ===== قفل الصفحة ===== */
+  .lock{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+  .lock[hidden]{display:none}
+  .lock-card{width:100%;max-width:390px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .lock-card h1{font-size:19px}
+  .lock-sub{margin:2px 0 18px;font-size:12.5px;color:var(--muted);font-weight:600}
+  .lock-card label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .lock-card input[type=password]{
+    width:100%;font-family:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;color:var(--text);
+  }
+  .lock-card button{margin-top:12px;width:100%;height:44px}
+  .lock-err{margin:10px 0 0;font-size:13px;font-weight:700;color:#8A1B1B}
+  .lock-mini{margin:16px 0 0;font-size:11.5px;color:var(--muted);line-height:1.7}
+  body.locked{overflow:hidden}
 </style>
 </head>
 <body>
+
+<!-- ===== قفل الصفحة · page lock ===== -->
+<div class="lock" id="lock">
+  <div class="lock-card">
+    <h1>تعديل الاستيكرات</h1>
+    <p class="lock-sub">3mo Stickers · Admin</p>
+    <form id="lock-form" autocomplete="off">
+      <label for="lock-pw">كلمة السر · Password</label>
+      <input id="lock-pw" type="password" name="pw" autocomplete="current-password" spellcheck="false" autofocus required>
+      <button class="btn-primary" id="lock-btn" type="submit">افتح · Unlock</button>
+    </form>
+    <p class="lock-err" id="lock-err" role="alert" hidden></p>
+    <p class="lock-mini">الصفحة دي محمية بكلمة سر، ومفيش أي حاجة بتظهر قبل ما تتفتح.<br>This page is password protected. Nothing loads until it is unlocked.</p>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   قفل الصفحة — الهاش بس اللي محفوظ هنا، كلمة السر نفسها مش موجودة في الملف.
+   عشان تغيّر كلمة السر: افتح الصفحة بكلمة السر الحالية، انزل لكارت
+   «كلمة سر الصفحة»، اكتب الجديدة مرتين، وانسخ السطر اللي بيطلع وحطه مكان
+   السطر اللي تحت ده بالظبط.
+   ========================================================================== */
+var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "rTZiHGCymykanY7xpubHEA==", hash: "h/j9AAPBHBGvbrWYw+Ejg1xwY7SJBUzRG5HAQZeMeSM=" };
+
+(function () {
+  "use strict";
+
+  var lockEl = document.getElementById("lock");
+  var appEl = document.getElementById("app");
+  var form = document.getElementById("lock-form");
+  var input = document.getElementById("lock-pw");
+  var btn = document.getElementById("lock-btn");
+  var err = document.getElementById("lock-err");
+  var tries = 0;
+
+  document.body.classList.add("locked");
+
+  function b64ToBytes(b64) {
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(buf) {
+    var b = new Uint8Array(buf), s = "";
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s);
+  }
+
+  function matches(pw) {
+    if (!window.crypto || !window.crypto.subtle) return Promise.reject(new Error("nocrypto"));
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(pw), { name: "PBKDF2" }, false, ["deriveBits"])
+      .then(function (key) {
+        return crypto.subtle.deriveBits(
+          { name: "PBKDF2", salt: b64ToBytes(AUTH.salt), iterations: AUTH.iter, hash: "SHA-256" },
+          key, 256
+        );
+      })
+      .then(function (bits) { return bytesToB64(bits) === AUTH.hash; });
+  }
+
+  function fail(msg) {
+    err.textContent = msg;
+    err.hidden = false;
+    tries++;
+    var wait = Math.min(tries * 800, 5000);
+    btn.disabled = true;
+    window.setTimeout(function () { btn.disabled = false; }, wait);
+  }
+
+  function unlock() {
+    lockEl.hidden = true;
+    document.body.classList.remove("locked");
+    appEl.hidden = false;
+    window.__adminUnlocked = true;
+    if (typeof window.__adminBoot === "function") window.__adminBoot();
+    var first = appEl.querySelector("button, input, select, textarea");
+    if (first) { try { first.focus(); } catch (e) {} }
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (btn.disabled) return;
+    var pw = input.value || "";
+    if (!pw) { fail("اكتب كلمة السر الأول. · Enter the password."); return; }
+    err.hidden = true;
+    btn.disabled = true;
+    matches(pw).then(function (ok) {
+      if (ok) { unlock(); return; }
+      btn.disabled = false;
+      input.value = "";
+      fail("كلمة السر غلط. جرّب تاني. · Wrong password, try again.");
+      input.focus();
+    }).catch(function () {
+      btn.disabled = false;
+      fail("المتصفح مش قادر يفحص كلمة السر هنا. افتح الصفحة من لينك https. · This browser cannot verify the password on this page.");
+    });
+  });
+
+  // مفيش أي حاجة بتترسم ولا بتتحمّل قبل الفتح
+  if (appEl) appEl.hidden = true;
+  window.setTimeout(function () { if (input) input.focus(); }, 60);
+})();
+</script>
+
+<div id="app" hidden>
 
 <header>
   <div class="wrap">
@@ -101,7 +224,7 @@
 
   <div class="note">
     <b>اقرأ ده الأول:</b>
-    الصفحة دي مجرد أداة بتجهّز ملف. هي مش مربوطة بالموقع ومش محمية، وأي حد يفتحها بيشوف تعديلاته هو بس.
+    الصفحة دي مجرد أداة بتجهّز ملف. هي مش مربوطة بالموقع، ومحمية بكلمة سر عشان محدش يفتحها غيرك، وأي حد يفتحها بيشوف تعديلاته هو بس.
     مفيش أي حاجة بتتغير على الموقع غير لما <b>إنت</b> تنزّل الملف الجديد وترفعه بنفسك.
   </div>
 
@@ -133,6 +256,33 @@
     <h2>رقم الواتساب</h2>
     <label for="wa">بالكود الدولي، من غير + ومن غير مسافات (مثال: 201030421694)</label>
     <input id="wa" type="tel" inputmode="numeric" placeholder="201030421694">
+  </div>
+
+  <div class="card">
+    <h2>كلمة سر الصفحة · Page password</h2>
+    <p class="mini">اكتب كلمة السر الجديدة مرتين، والصفحة بتطلعلك السطر اللي تحطه في <code>admin.html</code>. كلمة السر نفسها مش بتتحفظ في الملف، اللي بيتحفظ هو الهاش بس.</p>
+    <div class="grid2">
+      <div>
+        <label for="pw-new">كلمة السر الجديدة</label>
+        <input id="pw-new" type="password" autocomplete="new-password" spellcheck="false">
+      </div>
+      <div>
+        <label for="pw-new2">تأكيد كلمة السر</label>
+        <input id="pw-new2" type="password" autocomplete="new-password" spellcheck="false">
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="btn-make-hash" class="btn-primary" type="button">اعمل السطر الجديد</button>
+      <button id="btn-copy-hash" type="button" hidden>انسخ السطر</button>
+      <span class="status" id="hash-status"></span>
+    </div>
+    <textarea id="hash-out" readonly spellcheck="false" hidden style="min-height:64px"></textarea>
+    <ol class="howto">
+      <li>انسخ السطر اللي بيطلع فوق.</li>
+      <li>افتح <code>admin.html</code> في أي محرر نصوص، أو عدّله من GitHub.</li>
+      <li>دور على السطر اللي بيبدأ بـ <code>var AUTH =</code> واستبدله بالسطر اللي نسخته.</li>
+      <li>احفظ وارفع الملف تاني. كلمة السر القديمة بتوقف على طول.</li>
+    </ol>
   </div>
 
   <div class="card">
@@ -180,6 +330,8 @@
     <span class="status" id="status"></span>
   </div>
 </div>
+
+</div><!-- /#app -->
 
 <script>
 (function () {
@@ -788,7 +940,62 @@
     parseCatalog: parseCatalog
   };
 
-  readProducts();
+  // الصفحة مقفولة بكلمة سر: مفيش تحميل لأي ملف قبل ما تتفتح
+  window.__adminBoot = readProducts;
+  if (window.__adminUnlocked === true) readProducts();
+})();
+</script>
+<script>
+/* مولّد سطر كلمة السر — بيشتغل على جهازك، ومفيش أي حاجة بتتبعت منه */
+(function () {
+  "use strict";
+  var out = document.getElementById("hash-out");
+  if (!out) return;
+  var a = document.getElementById("pw-new"), b = document.getElementById("pw-new2");
+  var copyBtn = document.getElementById("btn-copy-hash");
+  var statusEl = document.getElementById("hash-status");
+  var ITER = 200000;
+
+  function b64(buf) {
+    var v = new Uint8Array(buf), s = "";
+    for (var i = 0; i < v.length; i++) s += String.fromCharCode(v[i]);
+    return btoa(s);
+  }
+
+  document.getElementById("btn-make-hash").addEventListener("click", function () {
+    var p1 = a.value || "", p2 = b.value || "";
+    if (p1.length < 8) { statusEl.className = "status err"; statusEl.textContent = "خليها 8 حروف على الأقل. · At least 8 characters."; return; }
+    if (p1 !== p2) { statusEl.className = "status err"; statusEl.textContent = "الكلمتين مش زي بعض. · The two do not match."; return; }
+    if (!window.crypto || !window.crypto.subtle) { statusEl.className = "status err"; statusEl.textContent = "المتصفح مش قادر يعمل الهاش هنا."; return; }
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    crypto.subtle.importKey("raw", new TextEncoder().encode(p1), { name: "PBKDF2" }, false, ["deriveBits"])
+      .then(function (k) {
+        return crypto.subtle.deriveBits({ name: "PBKDF2", salt: salt, iterations: ITER, hash: "SHA-256" }, k, 256);
+      })
+      .then(function (bits) {
+        out.value = 'var AUTH = { alg: "PBKDF2-SHA256", iter: ' + ITER + ', salt: "' + b64(salt) + '", hash: "' + b64(bits) + '" };';
+        out.hidden = false;
+        copyBtn.hidden = false;
+        a.value = ""; b.value = "";
+        statusEl.className = "status";
+        statusEl.textContent = "جاهز. انسخ السطر وحطه في admin.html.";
+      })
+      .catch(function () {
+        statusEl.className = "status err";
+        statusEl.textContent = "المتصفح مش قادر يعمل الهاش هنا.";
+      });
+  });
+
+  copyBtn.addEventListener("click", function () {
+    out.focus(); out.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out.value).then(function () { statusEl.textContent = "اتنسخ."; }).catch(function(){});
+    }
+    statusEl.className = "status";
+    if (ok) statusEl.textContent = "اتنسخ.";
+  });
 })();
 </script>
 </body>
