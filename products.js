@@ -24,7 +24,9 @@ window.CATALOG = {
     { id: "logos",   name: "Logos",   nameAr: "لوجوهات",  cover: "stickers/cat-logos.jpg",   order: 4 },
     { id: "street",  name: "Street",  nameAr: "ستريت",    cover: "stickers/spiderman.jpg",   order: 5 },
     { id: "laser",   name: "Laser Engraving", nameAr: "الحفر بالليزر", cover: "stickers/laser-engraving-plaque.jpg", order: 6,
-      sub: "Names, logos or dedications engraved on wood.", subAr: "أسماء أو لوجوهات أو إهداءات محفورة على الخشب." }
+      sub: "Names, logos or dedications engraved on wood.", subAr: "أسماء أو لوجوهات أو إهداءات محفورة على الخشب." },
+    { id: "tableaux", name: "Tableaux", nameAr: "تابلوهات", cover: "stickers/tableaux-cover.jpg", order: 7,
+      sub: "Poster prints for your wall.", subAr: "بوسترات تعلّقها على الحيطة." }
   ],
 
   stickers: [
@@ -42,10 +44,7 @@ window.CATALOG = {
     { name: "BMW M Shift Pattern", nameAr: "بي إم دبليو إم", price: "", category: "cars", image: "stickers/cars-bmw-m-shift-01.jpg" },
     { name: "Ford Mustang Shelby", nameAr: "فورد موستانج شيلبي", price: "", category: "cars", image: "stickers/cars-ford-mustang-shelby-01.jpg" },
     { name: "Grey SUV", nameAr: "عربية SUV", price: "", category: "cars", image: "stickers/cars-grey-suv-01.jpg" },
-    { name: "LaFerrari", nameAr: "لافيراري", price: "", category: "cars", image: "stickers/cars-laferrari-03.jpg" },
-    { name: "Mercedes AMG GT 63", nameAr: "مرسيدس AMG GT 63", price: "", category: "cars", image: "stickers/cars-mercedes-amg-gt63-01.jpg" },
     { name: "Pink Cadillac", nameAr: "كاديلاك بمبي", price: "", category: "cars", image: "stickers/cars-pink-cadillac-01.jpg" },
-    { name: "Porsche 911 GT3", nameAr: "بورش 911 GT3", price: "", category: "cars", image: "stickers/cars-porsche-911-gt3-02.jpg" },
     { name: "Porsche 911 GT3 RS", nameAr: "بورش 911 جي تي 3", price: "", category: "cars", image: "stickers/cars-porsche-911-gt3-rs-01.jpg" },
     { name: "Toyota Supra MK4", nameAr: "تويوتا سوبرا", price: "", category: "cars", image: "stickers/cars-toyota-supra-mk4-01.jpg" },
     { name: "Ace of Hearts", nameAr: "آس القلوب", price: "", category: "girls", image: "stickers/girls-ace-of-hearts-01.jpg" },
@@ -171,7 +170,6 @@ window.CATALOG = {
     { name: "Cartoon Guy", nameAr: "كراكتر راجل", price: "", category: "street", image: "stickers/street-cartoon-guy-01.jpg" },
     { name: "Clapperboard", nameAr: "كلابر بورد", price: "", category: "street", image: "stickers/street-clapperboard-01.jpg" },
     { name: "Cole Palmer", nameAr: "كول بالمر", price: "", category: "street", image: "stickers/street-cole-palmer-01.jpg" },
-    { name: "Daily Prophet", nameAr: "ديلي بروفيت", price: "", category: "street", image: "stickers/street-daily-prophet-03.jpg" },
     { name: "David I Don't Care", nameAr: "تمثال ديفيد", price: "", category: "street", image: "stickers/street-david-i-dont-care-20.jpg" },
     { name: "Disco Ball", nameAr: "كرة ديسكو", price: "", category: "street", image: "stickers/street-disco-ball-12.jpg" },
     { name: "Don't Stop Sign", nameAr: "إشارة دونت ستوب", price: "", category: "street", image: "stickers/street-dont-stop-01.jpg" },
@@ -215,6 +213,17 @@ window.CATALOG = {
     { name: "Vinyl Record", nameAr: "أسطوانة فينيل", price: "", category: "street", image: "stickers/street-vinyl-record-18.jpg" },
     { name: "Wa Ala Deenak?", nameAr: "وعلي دينك؟", price: "", category: "street", image: "stickers/street-wa-ala-deenak-01.jpg" },
     { name: "Yeah Guy", nameAr: "راجل يييه", price: "", category: "street", image: "stickers/street-yeah-guy-01.jpg" },
-    { name: "Laser Engraved Wooden Plaque", nameAr: "درع خشب محفور بالليزر", price: "", category: "laser", image: "stickers/laser-engraving-plaque.jpg" }
+    { name: "Laser Engraved Wooden Plaque", nameAr: "درع خشب محفور بالليزر", price: "", category: "laser", image: "stickers/laser-engraving-plaque.jpg" },
+    { name: "Porsche 911 GT3 RS", nameAr: "بورش 911 GT3 RS", price: "", category: "tableaux", image: "stickers/tableaux-porsche-911-gt3-rs.jpg" },
+    { name: 'Snape "After All This Time?"', nameAr: "سناب «بعد كل هذا الوقت؟»", price: "", category: "tableaux", image: "stickers/tableaux-snape.jpg" },
+    { name: "The Daily Prophet", nameAr: "ذا ديلي بروفيت", price: "", category: "tableaux", image: "stickers/tableaux-daily-prophet.jpg" },
+    { name: "Expecto Patronum", nameAr: "إكسبكتو باترونم", price: "", category: "tableaux", image: "stickers/tableaux-expecto-patronum.jpg" },
+    { name: "Beckenbauer", nameAr: "بيكنباور", price: "", category: "tableaux", image: "stickers/tableaux-beckenbauer.jpg" },
+    { name: "Harry Potter", nameAr: "هاري بوتر", price: "", category: "tableaux", image: "stickers/tableaux-harry-potter.jpg" },
+    { name: "Zidane", nameAr: "زيدان", price: "", category: "tableaux", image: "stickers/tableaux-zidane.jpg" },
+    { name: "Maradona", nameAr: "مارادونا", price: "", category: "tableaux", image: "stickers/tableaux-maradona.jpg" },
+    { name: "LaFerrari Aperta", nameAr: "لافيراري أبيرتا", price: "", category: "tableaux", image: "stickers/tableaux-laferrari-aperta.jpg" },
+    { name: "BMW M3 2024", nameAr: "بي إم دبليو M3 2024", price: "", category: "tableaux", image: "stickers/tableaux-bmw-m3.jpg" },
+    { name: "Mercedes AMG GT 63", nameAr: "مرسيدس AMG GT 63", price: "", category: "tableaux", image: "stickers/tableaux-mercedes-gt63.jpg" }
   ]
 };
