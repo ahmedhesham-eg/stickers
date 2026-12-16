@@ -64,6 +64,7 @@
   a{color:inherit}
   .wrap{width:100%;max-width:1100px;margin-inline:auto;padding-inline:16px}
 
+
   /* ===== شريط الإعلان ===== */
   .announce{
     background:var(--accent);color:var(--on-accent);text-align:center;
@@ -126,7 +127,19 @@
   .nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 
   /* ===== الهيرو ===== */
-  .hero{background:var(--surface);border-bottom:1px solid var(--line)}
+  .hero{
+    background-color:var(--surface);
+    background-image:url("stickers/logo-watermark.svg");
+    background-repeat:no-repeat;
+    background-position:right 2px top -116px;
+    background-size:min(62vw,520px) auto;
+    border-bottom:1px solid var(--line);
+  }
+  html[lang="ar"] .hero{background-position:left 2px top -116px}
+  @media (min-width:900px){
+    .hero{background-position:left -70px top -80px;background-size:520px auto}
+    html[lang="ar"] .hero{background-position:right -70px top -80px}
+  }
   .hero-in{display:grid;grid-template-columns:1fr;gap:22px;padding-block:30px 34px}
   .hero h1{font-size:clamp(28px,7.8vw,50px);letter-spacing:-.3px}
   .hero p{margin:12px 0 0;color:var(--muted);font-size:15px;max-width:42ch}
