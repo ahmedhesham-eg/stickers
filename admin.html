@@ -510,7 +510,7 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
           '<div><label>الاسم بالعربي</label><input type="text" dir="rtl" data-k="nameAr" value=""></div>' +
         '</div>' +
         '<div class="grid2" style="margin-top:8px">' +
-          '<div><label>السعر (EGP)</label><input type="number" dir="ltr" inputmode="decimal" min="0" step="1" data-k="price" value=""></div>' +
+          '<div><label>السعر (EGP)</label><input type="number" dir="ltr" inputmode="decimal" min="0" step="1" placeholder="فاضي = السعر عند الطلب" data-k="price" value=""></div>' +
           '<div><label>القسم</label><select data-k="category"></select></div>' +
         '</div>' +
         '<div style="margin-top:8px"><label>مسار الصورة</label><input type="text" data-k="image" dir="ltr" value=""></div>';
@@ -708,7 +708,9 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
       nm.textContent = r.name || "(بدون اسم)";
       var pr = document.createElement("p");
       pr.className = "pprice";
-      pr.textContent = (r.price === "" ? "…" : r.price);
+      pr.textContent = (String(r.price == null ? "" : r.price).trim() === ""
+        ? "…"
+        : Number(r.price).toLocaleString("en-US") + " ج.م");
       var sm = document.createElement("small");
       sm.textContent = "EGP";
       pr.appendChild(sm);

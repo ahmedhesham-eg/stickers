@@ -708,6 +708,7 @@ const I18N = {
     orderBtn: "Order",
     askPrice: "Ask for price",
     priceAsk: "Price on request",
+    currency: "EGP",
     footNote: "All prices are in Egyptian pounds. Delivery and payment are arranged on WhatsApp.",
     photo: "Sticker photo",
     langSwitch: "عربي",
@@ -736,6 +737,8 @@ const I18N = {
     qtyMinus: "Remove one {name}",
     cartMsgHead: "Hi 👋 I'd like to order from {shop}:",
     cartMsgTotal: "Total: {n}",
+    cartMsgPriceTotal: "Price total: {n}",
+    cartMsgFootPriced: "Could you share the delivery details?",
     cartMsgFoot: "Prices on request. Could you share the price and the delivery details?",
     chatAria: "Chat on WhatsApp",
     instagram: "Instagram",
@@ -745,7 +748,7 @@ const I18N = {
     igHandle: "@3mo_stickers",
     igAria: "Open @3mo_stickers on Instagram (opens in a new tab)",
     orderAria: "Order {name} on WhatsApp",
-    orderMsg: "Hi 👋 I'd like to order from {shop}:\n• {name} ({price} EGP)\nCould you share the delivery details?",
+    orderMsg: "Hi 👋 I'd like to order from {shop}:\n• {name} ({price})\nCould you share the delivery details?",
     orderMsgNoPrice: "Hi 👋 I'd like to order from {shop}:\n• {name}\nCould you share the price and the delivery details?",
     serviceMsg: "Hi 👋 I'd like details about: {service}",
     chatMsg: "Hi 👋 I have a question about {shop}"
@@ -769,6 +772,7 @@ const I18N = {
     orderBtn: "اطلب",
     askPrice: "اسأل عن السعر",
     priceAsk: "السعر عند الطلب",
+    currency: "ج.م",
     footNote: "الأسعار بالجنيه المصري. التوصيل وطريقة الدفع بيتفق عليها على واتساب.",
     photo: "صور الاستيكر هنا",
     langSwitch: "EN",
@@ -797,6 +801,8 @@ const I18N = {
     qtyMinus: "قلّل {name} واحد",
     cartMsgHead: "مرحبًا 👋 عايز أطلب من {shop}:",
     cartMsgTotal: "الإجمالي: {n}",
+    cartMsgPriceTotal: "إجمالي السعر: {n}",
+    cartMsgFootPriced: "ممكن تفاصيل التوصيل؟",
     cartMsgFoot: "السعر عند الطلب. ممكن السعر وتفاصيل التوصيل؟",
     chatAria: "تواصل على واتساب",
     instagram: "إنستجرام",
@@ -806,7 +812,7 @@ const I18N = {
     igHandle: "@3mo_stickers",
     igAria: "افتح @3mo_stickers على إنستجرام (بتفتح في تاب جديد)",
     orderAria: "اطلب {name} على واتساب",
-    orderMsg: "مرحبًا 👋 عايز أطلب من {shop}:\n• {name} ({price} EGP)\nممكن تفاصيل التوصيل؟",
+    orderMsg: "مرحبًا 👋 عايز أطلب من {shop}:\n• {name} ({price})\nممكن تفاصيل التوصيل؟",
     orderMsgNoPrice: "مرحبًا 👋 عايز أطلب من {shop}:\n• {name}\nممكن السعر وتفاصيل التوصيل؟",
     serviceMsg: "مرحبًا 👋 عايز أعرف تفاصيل عن: {service}",
     chatMsg: "مرحبًا 👋 عندي سؤال عن {shop}"
@@ -983,11 +989,28 @@ const SERVICES = [
     return String(v).trim();
   }
 
+  // سعر رقمي أو null لو السعر فاضي / مش رقم
+  function priceNum(item) {
+    var v = priceValue(item);
+    if (v === "") return null;
+    var n = Number(v.replace(/[^0-9.\-]/g, ""));
+    return (isFinite(n) && n >= 0) ? n : null;
+  }
+
+  function money(n) {
+    return Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  }
+
+  function moneyLabel(n) {
+    return money(n) + " " + t("currency");
+  }
+
   function orderText(item) {
     if (priceValue(item) === "") {
       return t("orderMsgNoPrice", { shop: SHOP_NAME, name: nameOf(item) });
     }
-    return t("orderMsg", { shop: SHOP_NAME, name: nameOf(item), price: priceValue(item) });
+    var p = priceNum(item);
+    return t("orderMsg", { shop: SHOP_NAME, name: nameOf(item), price: moneyLabel(p === null ? 0 : p) });
   }
 
   function serviceText(s) {
@@ -1120,12 +1143,23 @@ const SERVICES = [
   }
 
   function cartMessage(lines, total) {
+    var allPriced = lines.length > 0;
+    var sum = 0;
     var body = lines.map(function (ln) {
       var head = "• " + nameOf(ln.sticker) + (ln.qty > 1 ? " × " + ln.qty : "");
+      var p = priceNum(ln.sticker);
+      if (p === null) { allPriced = false; }
+      else { head += " — " + moneyLabel(p); sum += p * ln.qty; }
       return head + "\n" + siteUrl(ln.img);
     });
-    return t("cartMsgHead", { shop: SHOP_NAME }) + "\n" + body.join("\n") + "\n" +
-      t("cartMsgTotal", { n: countLabel(total) }) + "\n" + t("cartMsgFoot");
+    var out = t("cartMsgHead", { shop: SHOP_NAME }) + "\n" + body.join("\n") + "\n" +
+      t("cartMsgTotal", { n: countLabel(total) });
+    if (allPriced) {
+      out += "\n" + t("cartMsgPriceTotal", { n: moneyLabel(sum) }) + "\n" + t("cartMsgFootPriced");
+    } else {
+      out += "\n" + t("cartMsgFoot");
+    }
+    return out;
   }
 
   function syncAddBtn(btn, img) {
@@ -1302,9 +1336,10 @@ const SERVICES = [
       price.className = "price is-ask";
       price.textContent = t("priceAsk");
     } else {
-      price.textContent = priceValue(item);
+      var pv = priceNum(item);
+      price.textContent = pv === null ? priceValue(item) : money(pv);
       var unit = document.createElement("small");
-      unit.textContent = "EGP";
+      unit.textContent = t("currency");
       price.appendChild(unit);
     }
 
