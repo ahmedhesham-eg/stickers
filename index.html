@@ -883,6 +883,12 @@ const SERVICES = [
     }
     count.textContent = countLabel(shown);
     productsTitle.textContent = activeTag ? labelForCat(activeTag) : t("productsTitle");
+    var activeCat = null;
+    if (activeTag) {
+      CATEGORIES.forEach(function (c) { if (c && c.id === activeTag) activeCat = c; });
+    }
+    var catSub = activeCat ? ((lang === "ar" ? (activeCat.subAr || activeCat.sub) : (activeCat.sub || activeCat.subAr)) || "") : "";
+    document.getElementById("products-sub").textContent = catSub || t("productsSub");
     clearFilter.hidden = !activeTag;
   }
 

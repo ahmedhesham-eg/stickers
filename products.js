@@ -23,7 +23,8 @@ window.CATALOG = {
     { id: "laptops", name: "Laptops", nameAr: "لابتوب",   cover: "stickers/laptop-skin.jpg", order: 3 },
     { id: "logos",   name: "Logos",   nameAr: "لوجوهات",  cover: "stickers/cat-logos.jpg",   order: 4 },
     { id: "street",  name: "Street",  nameAr: "ستريت",    cover: "stickers/spiderman.jpg",   order: 5 },
-    { id: "laser",   name: "Laser Engraving", nameAr: "الحفر بالليزر", cover: "stickers/laser-engraving-plaque.jpg", order: 6 }
+    { id: "laser",   name: "Laser Engraving", nameAr: "الحفر بالليزر", cover: "stickers/laser-engraving-plaque.jpg", order: 6,
+      sub: "Names, logos or dedications engraved on wood.", subAr: "أسماء أو لوجوهات أو إهداءات محفورة على الخشب." }
   ],
 
   stickers: [
