@@ -80,12 +80,14 @@
 
   /* ===== بانر الديزاين المخصوص ===== */
   .custom-note{
+    display:block;
+    margin:12px 0 4px;
     background:color-mix(in srgb, var(--accent) 7%, #fff);
-    border-bottom:1px solid var(--line);
+    border:1px solid color-mix(in srgb, var(--accent) 16%, #fff);
+    border-radius:12px;
     color:var(--accent);
-    font-family:var(--font-ar);
     font-size:13.5px;font-weight:700;line-height:1.65;
-    text-align:center;padding:10px 16px;direction:rtl;
+    text-align:center;padding:9px 14px;
   }
 
   /* ===== الهيدر ===== */
@@ -499,7 +501,6 @@
 
 <div class="announce" id="announce">Order on WhatsApp. No sign-up, no online payment</div>
 
-<div class="custom-note" dir="rtl" lang="ar">لو عايز ستيكر بديزاين مخصوص، ابعت الديزاين اللي انت عايزه وهيتم تنفيذه</div>
 
 <header class="head">
   <div class="wrap">
@@ -540,6 +541,7 @@
     <div>
       <h1 id="hero-title">Pick a sticker that feels like you</h1>
       <p id="hero-sub">Add any sticker to the cart, then send the whole list to WhatsApp in one message. Ask about the price right there.</p>
+      <div class="custom-note" id="custom-note">Any design you like, we'll make it.</div>
       <a class="cta" id="hero-cta" href="#" target="_blank" rel="noopener">
         <span id="hero-cta-text">Order on WhatsApp</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
@@ -705,6 +707,7 @@ const I18N = {
     tagline: "Laptop and phone stickers, laser engraving on wood, and logo design.",
     heroTitle: "Pick a sticker that feels like you",
     heroSub: "Add any sticker to the cart, then send the whole list to WhatsApp in one message. Ask about the price right there.",
+    customNote: "Any design you like, we'll make it.",
     heroCta: "Order on WhatsApp",
     productsTitle: "Stickers",
     productsSub: "Laptop, phone and notebook stickers in different sizes and shapes.",
@@ -769,6 +772,7 @@ const I18N = {
     tagline: "استيكرات لابتوب وموبايل، حفر ليزر على الخشب، وتصميم لوجو.",
     heroTitle: "اختار استيكر يعبّر عنك",
     heroSub: "ضيف اللي عاجبك في السلة، وابعتهم كلهم في رسالة واحدة على واتساب، واسال عن السعر هناك.",
+    customNote: "متاح تنفيذ أي ديزاين تحبه",
     heroCta: "اطلب على واتساب",
     productsTitle: "الاستيكرات",
     productsSub: "استيكرات لاصقة للابتوب والموبايل والدفتر. مقاسات وأشكال مختلفة.",
@@ -1566,6 +1570,7 @@ const SERVICES = [
     document.getElementById("tagline").textContent = t("tagline");
     document.getElementById("hero-title").textContent = t("heroTitle");
     document.getElementById("hero-sub").textContent = t("heroSub");
+    document.getElementById("custom-note").textContent = t("customNote");
     document.getElementById("hero-cta-text").textContent = t("heroCta");
     document.getElementById("products-sub").textContent = t("productsSub");
     document.getElementById("cats-title").textContent = t("catsTitle");
