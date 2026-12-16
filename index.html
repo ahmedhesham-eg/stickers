@@ -700,6 +700,22 @@ const COUNTERS = {
   shippedKey: "orders-shipped"
 };
 
+// أسعار الأقسام. أي استيكر سعره فاضي في products.js بياخد سعر قسمه من هنا،
+// ولو حطيت سعر في products.js هو اللي بيكسب.
+// null معناها القسم ده من غير سعر خالص (مفيش سطر سعر على الكارت).
+const PRICE_DEFAULTS = {
+  cars: 10,
+  girls: 10,
+  logos: 10,
+  street: 10,
+  laser: 100,
+  laptops: 250,
+  tableaux: null
+};
+
+// أي قسم مش مكتوب فوق بياخد الرقم ده. عايزه من غير سعر؟ خليه null.
+const PRICE_FALLBACK = 10;
+
 const I18N = {
   en: {
     pageTitle: "Order on WhatsApp",
@@ -1011,6 +1027,27 @@ const SERVICES = [
     return (isFinite(n) && n >= 0) ? n : null;
   }
 
+  // سعر القسم الافتراضي: رقم، أو null معناها من غير سعر
+  function defaultPrice(item) {
+    var cat = item && item.category ? String(item.category) : "";
+    if (cat && Object.prototype.hasOwnProperty.call(PRICE_DEFAULTS, cat)) return PRICE_DEFAULTS[cat];
+    return PRICE_FALLBACK;
+  }
+
+  // السعر اللي بيتعرض فعلاً: سعر الاستيكر لو موجود، وإلا سعر قسمه
+  // mode: amount (رقم) | text (نص غريب) | ask (السعر عند الطلب) | none (مفيش سعر خالص)
+  function priceOf(item) {
+    var v = priceValue(item);
+    if (v !== "") {
+      var n = priceNum(item);
+      return n === null ? { num: null, mode: "text", text: v } : { num: n, mode: "amount" };
+    }
+    var d = defaultPrice(item);
+    if (d === null || d === undefined || d === "") return { num: null, mode: "none" };
+    var dn = Number(d);
+    return (isFinite(dn) && dn >= 0) ? { num: dn, mode: "amount" } : { num: null, mode: "none" };
+  }
+
   function money(n) {
     return Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
   }
@@ -1020,11 +1057,14 @@ const SERVICES = [
   }
 
   function orderText(item) {
-    if (priceValue(item) === "") {
-      return t("orderMsgNoPrice", { shop: SHOP_NAME, name: nameOf(item) });
+    var po = priceOf(item);
+    if (po.mode === "amount") {
+      return t("orderMsg", { shop: SHOP_NAME, name: nameOf(item), price: moneyLabel(po.num) });
     }
-    var p = priceNum(item);
-    return t("orderMsg", { shop: SHOP_NAME, name: nameOf(item), price: moneyLabel(p === null ? 0 : p) });
+    if (po.mode === "text") {
+      return t("orderMsg", { shop: SHOP_NAME, name: nameOf(item), price: po.text });
+    }
+    return t("orderMsgNoPrice", { shop: SHOP_NAME, name: nameOf(item) });
   }
 
   function serviceText(s) {
@@ -1161,9 +1201,10 @@ const SERVICES = [
     var sum = 0;
     var body = lines.map(function (ln) {
       var head = "• " + nameOf(ln.sticker) + (ln.qty > 1 ? " × " + ln.qty : "");
-      var p = priceNum(ln.sticker);
-      if (p === null) { allPriced = false; }
-      else { head += " — " + moneyLabel(p); sum += p * ln.qty; }
+      var po = priceOf(ln.sticker);
+      if (po.mode === "amount") { head += " — " + moneyLabel(po.num); sum += po.num * ln.qty; }
+      else if (po.mode === "text") { head += " — " + po.text; allPriced = false; }
+      else { allPriced = false; }
       return head + "\n" + siteUrl(ln.img);
     });
     var out = t("cartMsgHead", { shop: SHOP_NAME }) + "\n" + body.join("\n") + "\n" +
@@ -1346,15 +1387,19 @@ const SERVICES = [
 
     var price = document.createElement("p");
     price.className = "price";
-    if (priceValue(item) === "") {
-      price.className = "price is-ask";
-      price.textContent = t("priceAsk");
-    } else {
-      var pv = priceNum(item);
-      price.textContent = pv === null ? priceValue(item) : money(pv);
+    var po = priceOf(item);
+    if (po.mode === "amount") {
+      price.textContent = money(po.num);
       var unit = document.createElement("small");
       unit.textContent = t("currency");
       price.appendChild(unit);
+    } else if (po.mode === "text") {
+      price.textContent = po.text;
+    } else if (po.mode === "ask") {
+      price.className = "price is-ask";
+      price.textContent = t("priceAsk");
+    } else {
+      price.hidden = true;   // قسم من غير سعر خالص
     }
 
     var add = document.createElement("button");

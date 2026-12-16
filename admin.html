@@ -382,6 +382,8 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
     shop: "3mo Stickers",
     visits: null,    // {endpoint, namespace, key}
     counters: null,  // {enabled, waKey, shippedKey}
+    priceDefaults: null,   // أسعار الأقسام من index.html
+    priceFallback: undefined,
     blobs: []        // صور جديدة اتعملت في المتصفح (لكل صف)
   };
 
@@ -399,6 +401,10 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
     waKey: "wa-order-clicks",
     shippedKey: "orders-shipped"
   };
+
+  // نفس أسعار الأقسام اللي في index.html — لو الملف مش موجود بنستخدم دي
+  var PRICE_DEFAULTS_FALLBACK = { cars: 10, girls: 10, logos: 10, street: 10, laser: 100, laptops: 250, tableaux: null };
+  var PRICE_FALLBACK_DEFAULT = 10;
 
   // «تصفير» بيحفظ هنا على الجهاز ده الرقم اللي العدّاد كان عليه، واللي بيتعرض = العدّاد ناقص الأساس
   var SHIP_BASE_KEY = "sticker-shipped-base";
@@ -475,6 +481,7 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
   function readVisits() {
     state.visits = VISITS_FALLBACK;
     state.counters = COUNTERS_FALLBACK;
+    state.priceDefaults = state.priceDefaults || PRICE_DEFAULTS_FALLBACK;
     refreshVisits();
     refreshCounters();
     fetch("index.html", { cache: "no-store" })
@@ -491,6 +498,17 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
           key: pick("key") || VISITS_FALLBACK.key
         };
         refreshVisits();
+
+        var mp = txt.match(/const PRICE_DEFAULTS\s*=\s*(\{[\s\S]*?\});/);
+        if (mp) {
+          try { state.priceDefaults = new Function("return (" + mp[1] + ");")(); } catch (e) { state.priceDefaults = null; }
+        }
+        var mf = txt.match(/const PRICE_FALLBACK\s*=\s*([^;]+);/);
+        if (mf) {
+          var rawFb = mf[1].trim();
+          state.priceFallback = (rawFb === "null") ? null : Number(rawFb);
+        }
+        renderPreview();
 
         var mc = txt.match(/const COUNTERS\s*=\s*\{([\s\S]*?)\};/);
         if (mc) {
@@ -711,7 +729,7 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
           '<div><label>الاسم بالعربي</label><input type="text" dir="rtl" data-k="nameAr" value=""></div>' +
         '</div>' +
         '<div class="grid2" style="margin-top:8px">' +
-          '<div><label>السعر (EGP)</label><input type="number" dir="ltr" inputmode="decimal" min="0" step="1" placeholder="فاضي = السعر عند الطلب" data-k="price" value=""></div>' +
+          '<div><label>السعر (EGP)</label><input type="number" dir="ltr" inputmode="decimal" min="0" step="1" placeholder="فاضي = سعر القسم" data-k="price" value=""></div>' +
           '<div><label>القسم</label><select data-k="category"></select></div>' +
         '</div>' +
         '<div style="margin-top:8px"><label>مسار الصورة</label><input type="text" data-k="image" dir="ltr" value=""></div>';
@@ -895,6 +913,23 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
     });
   }
 
+  // السعر اللي الموقع بيعرضه: سعر الاستيكر لو مكتوب، وإلا سعر قسمه
+  function effectivePrice(row) {
+    var raw = String(row.price == null ? "" : row.price).trim();
+    if (raw !== "") {
+      var digits = raw.replace(/[^0-9.\-]/g, "");
+      var n = Number(digits);
+      return (digits !== "" && isFinite(n) && n >= 0) ? { mode: "amount", num: n } : { mode: "text", text: raw };
+    }
+    var map = state.priceDefaults || PRICE_DEFAULTS_FALLBACK;
+    var cat = String(row.category || "");
+    var d = (cat && Object.prototype.hasOwnProperty.call(map, cat)) ? map[cat]
+      : (state.priceFallback === undefined ? PRICE_FALLBACK_DEFAULT : state.priceFallback);
+    if (d === null || d === undefined || d === "") return { mode: "none" };
+    var dn = Number(d);
+    return (isFinite(dn) && dn >= 0) ? { mode: "amount", num: dn } : { mode: "none" };
+  }
+
   function renderPreview() {
     preview.textContent = "";
     state.rows.forEach(function (r, i) {
@@ -915,14 +950,18 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "C3PZPYEx4KwTpyh184WT8A==
       nm.textContent = r.name || "(بدون اسم)";
       var pr = document.createElement("p");
       pr.className = "pprice";
-      var rawPrice = String(r.price == null ? "" : r.price).trim();
-      if (rawPrice === "" || isNaN(Number(rawPrice))) {
-        pr.textContent = "السعر عند الطلب";
-      } else {
-        pr.textContent = Number(rawPrice).toLocaleString("en-US");
+      var eff = effectivePrice(r);
+      if (eff.mode === "amount") {
+        pr.textContent = Number(eff.num).toLocaleString("en-US");
         var sm = document.createElement("small");
         sm.textContent = "EGP";
         pr.appendChild(sm);
+      } else if (eff.mode === "text") {
+        pr.textContent = eff.text;
+      } else if (eff.mode === "none") {
+        pr.textContent = "بدون سعر";
+      } else {
+        pr.textContent = "السعر عند الطلب";
       }
       var btn = document.createElement("span");
       btn.className = "pbtn";
