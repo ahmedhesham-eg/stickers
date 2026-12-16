@@ -18,10 +18,10 @@ window.CATALOG = {
   whatsapp: "201030421694",
 
   categories: [
-    { id: "cars",    name: "Cars",    nameAr: "عربيات",   cover: "stickers/bmw-m.jpg",       order: 1 },
-    { id: "girls",   name: "Girls",   nameAr: "بنات",     cover: "stickers/cat-girls.svg",   order: 2 },
+    { id: "cars",    name: "Cars",    nameAr: "عربيات",   cover: "stickers/cars-bmw-e30-m3-01.jpg",       order: 1 },
+    { id: "girls",   name: "Girls",   nameAr: "بنات",     cover: "stickers/girls-pink-hair-girl-01.jpg",   order: 2 },
     { id: "laptops", name: "Laptops", nameAr: "لابتوب",   cover: "stickers/laptop-skin.jpg", order: 3 },
-    { id: "logos",   name: "Logos",   nameAr: "لوجوهات",  cover: "stickers/cat-logos.svg",   order: 4 },
+    { id: "logos",   name: "Logos",   nameAr: "لوجوهات",  cover: "stickers/cat-logos.jpg",   order: 4 },
     { id: "street",  name: "Street",  nameAr: "ستريت",    cover: "stickers/spiderman.jpg",   order: 5 }
   ],
 
