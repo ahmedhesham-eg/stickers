@@ -22,7 +22,8 @@ window.CATALOG = {
     { id: "girls",   name: "Girls",   nameAr: "بنات",     cover: "stickers/girls-pink-hair-girl-01.jpg",   order: 2 },
     { id: "laptops", name: "Laptops", nameAr: "لابتوب",   cover: "stickers/laptop-skin.jpg", order: 3 },
     { id: "logos",   name: "Logos",   nameAr: "لوجوهات",  cover: "stickers/cat-logos.jpg",   order: 4 },
-    { id: "street",  name: "Street",  nameAr: "ستريت",    cover: "stickers/spiderman.jpg",   order: 5 }
+    { id: "street",  name: "Street",  nameAr: "ستريت",    cover: "stickers/spiderman.jpg",   order: 5 },
+    { id: "laser",   name: "Laser Engraving", nameAr: "الحفر بالليزر", cover: "stickers/laser-engraving-plaque.jpg", order: 6 }
   ],
 
   stickers: [
@@ -212,6 +213,7 @@ window.CATALOG = {
     { name: "Try and Cry", nameAr: "مرة try ومرة cry", price: "", category: "street", image: "stickers/street-try-and-cry-02.jpg" },
     { name: "Vinyl Record", nameAr: "أسطوانة فينيل", price: "", category: "street", image: "stickers/street-vinyl-record-18.jpg" },
     { name: "Wa Ala Deenak?", nameAr: "وعلي دينك؟", price: "", category: "street", image: "stickers/street-wa-ala-deenak-01.jpg" },
-    { name: "Yeah Guy", nameAr: "راجل يييه", price: "", category: "street", image: "stickers/street-yeah-guy-01.jpg" }
+    { name: "Yeah Guy", nameAr: "راجل يييه", price: "", category: "street", image: "stickers/street-yeah-guy-01.jpg" },
+    { name: "Laser Engraved Wooden Plaque", nameAr: "درع خشب محفور بالليزر", price: "", category: "laser", image: "stickers/laser-engraving-plaque.jpg" }
   ]
 };
