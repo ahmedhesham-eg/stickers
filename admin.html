@@ -81,6 +81,9 @@
   .pprice small{font-size:11px;font-weight:500;color:var(--muted);margin-inline-start:6px}
   .pbtn{display:block;text-align:center;background:var(--accent);color:#fff;border-radius:100px;padding:8px;font-size:12.5px;font-weight:800;text-decoration:none}
   .hide{display:none !important}
+  /* منع أي عنصر إنه يوسّع الصفحة على الموبايل */
+  .grid2>*, .grid3>*, .item>*{min-width:0}
+  input, select, textarea{min-width:0; max-width:100%}
   /* ===== قفل الصفحة ===== */
   .lock{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
   .lock[hidden]{display:none}
