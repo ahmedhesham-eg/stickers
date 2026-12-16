@@ -723,7 +723,6 @@ const SERVICES = [
 
   var activeTag = "";   // "" يعني كل الأقسام، غير كده هو id القسم
   var FIRST_SHOWN = 4;  // عدد الكروت اللي بتظهر أول ما الصفحة تفتح
-  var MORE_STEP = 12;   // كل ضغطة على «عرض المزيد» بتزود كام كارت
   var shownCount = FIRST_SHOWN;
   var lang = "en";
 
@@ -1195,7 +1194,7 @@ const SERVICES = [
   clearFilter.addEventListener("click", function () { setFilter(""); });
 
   moreBtn.addEventListener("click", function () {
-    shownCount += MORE_STEP;
+    shownCount = Infinity;   // «عرض المزيد» بيفتح الكل مرة واحدة
     render();
   });
 
