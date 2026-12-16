@@ -128,7 +128,6 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "rTZiHGCymykanY7xpubHEA==
   "use strict";
 
   var lockEl = document.getElementById("lock");
-  var appEl = document.getElementById("app");
   var form = document.getElementById("lock-form");
   var input = document.getElementById("lock-pw");
   var btn = document.getElementById("lock-btn");
@@ -171,12 +170,13 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "rTZiHGCymykanY7xpubHEA==
   }
 
   function unlock() {
+    var appEl = document.getElementById("app");
     lockEl.hidden = true;
     document.body.classList.remove("locked");
-    appEl.hidden = false;
+    if (appEl) appEl.hidden = false;
     window.__adminUnlocked = true;
     if (typeof window.__adminBoot === "function") window.__adminBoot();
-    var first = appEl.querySelector("button, input, select, textarea");
+    var first = appEl ? appEl.querySelector("button, input, select, textarea") : null;
     if (first) { try { first.focus(); } catch (e) {} }
   }
 
@@ -199,8 +199,7 @@ var AUTH = { alg: "PBKDF2-SHA256", iter: 200000, salt: "rTZiHGCymykanY7xpubHEA==
     });
   });
 
-  // مفيش أي حاجة بتترسم ولا بتتحمّل قبل الفتح
-  if (appEl) appEl.hidden = true;
+  // مفيش أي حاجة بتترسم ولا بتتحمّل قبل الفتح (الصفحة نفسها مخفية في الماركب)
   window.setTimeout(function () { if (input) input.focus(); }, 60);
 })();
 </script>
