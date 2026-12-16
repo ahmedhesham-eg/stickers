@@ -267,6 +267,8 @@
   .name{margin:0;font-size:15px;font-weight:700;line-height:1.35}
   .price{margin:3px 0 0;font-size:14.5px;font-weight:700;color:var(--accent)}
   .price small{font-size:11.5px;font-weight:500;color:var(--muted);margin-inline-start:6px}
+  .price-now{display:inline-block}
+  .price-was{display:inline-block;margin-inline-start:8px;font-size:11.5px;font-weight:500;color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px;opacity:.85}
   .price.is-ask{font-size:13px;font-weight:600;color:var(--muted)}
   .order{
     margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px;
@@ -716,6 +718,11 @@ const PRICE_DEFAULTS = {
 // أي قسم مش مكتوب فوق بياخد الرقم ده. عايزه من غير سعر؟ خليه null.
 const PRICE_FALLBACK = 10;
 
+// أسعار «قبل الخصم» اللي بتتشطب جنب سعر البيع.
+// المفتاح هو سعر البيع الحالي، والقيمة هي السعر القديم اللي بيتشطب.
+// أي سعر مش مكتوب هنا بيظهر لوحده من غير شطب.
+const PRICE_BEFORE = { 10: 15, 250: 300 };
+
 const I18N = {
   en: {
     pageTitle: "Order on WhatsApp",
@@ -1046,6 +1053,13 @@ const SERVICES = [
     if (d === null || d === undefined || d === "") return { num: null, mode: "none" };
     var dn = Number(d);
     return (isFinite(dn) && dn >= 0) ? { num: dn, mode: "amount" } : { num: null, mode: "none" };
+  }
+
+  // السعر القديم اللي بيتشطب، أو null لو السعر ده مش في عرض
+  function beforePriceOf(po) {
+    if (!po || po.mode !== "amount") return null;
+    var b = PRICE_BEFORE[po.num];
+    return (typeof b === "number" && b > po.num) ? b : null;
   }
 
   function money(n) {
@@ -1389,10 +1403,20 @@ const SERVICES = [
     price.className = "price";
     var po = priceOf(item);
     if (po.mode === "amount") {
-      price.textContent = money(po.num);
+      var now = document.createElement("span");
+      now.className = "price-now";
+      now.textContent = money(po.num);
       var unit = document.createElement("small");
       unit.textContent = t("currency");
-      price.appendChild(unit);
+      now.appendChild(unit);
+      price.appendChild(now);
+      var was = beforePriceOf(po);
+      if (was !== null) {
+        var old = document.createElement("s");
+        old.className = "price-was";
+        old.textContent = money(was) + " " + t("currency");
+        price.appendChild(old);
+      }
     } else if (po.mode === "text") {
       price.textContent = po.text;
     } else if (po.mode === "ask") {
